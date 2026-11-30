@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hd30s_cancel_view_form" model="ir.ui.view">
+        <field name="name">isd.invoice.hd30s.cancel.form</field>
+        <field name="model">isd.invoice.hd30s.cancel</field>
+        <field name="arch" type="xml">
+            <form string="Cancel on Hoadon30s">
+                <div class="alert alert-warning" role="alert">
+                    The invoice is cancelled on Hoadon30s and reported to the tax authority. This cannot be undone.
+                </div>
+                <group>
+                    <field name="move_id" readonly="1"/>
+                    <field name="reason"/>
+                    <field name="date_cancel"/>
+                    <field name="send_mail"/>
+                    <field name="cus_email" invisible="not send_mail" required="send_mail"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cancel E-Invoice" class="btn-danger"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

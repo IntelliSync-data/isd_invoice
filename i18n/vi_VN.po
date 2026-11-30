@@ -1,0 +1,722 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* isd_invoice
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 15:49+0000\n"
+"PO-Revision-Date: 2026-11-30 15:49+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__10
+msgid "10%"
+msgstr "10%"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__adjusted
+msgid "Adjusted"
+msgstr "Bị điều chỉnh"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__2
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__2
+msgid "Bank transfer"
+msgstr "Chuyển khoản"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__date_cancel
+msgid "Cancel Date"
+msgstr "Ngày hủy"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
+msgid "Cancel E-Invoice"
+msgstr "Hủy hóa đơn điện tử"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_isd_invoice_hd30s_cancel
+msgid "Cancel an invoice on Hoadon30s"
+msgstr "Hủy hóa đơn trên Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+#: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Cancel on Hoadon30s"
+msgstr "Hủy trên Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/wizard/hd30s_cancel.py:0
+msgid "Cancelled on Hoadon30s: %(reason)s. %(msg)s"
+msgstr "Đã hủy trên Hoadon30s: %(reason)s. %(msg)s"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__1
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__1
+msgid "Cash"
+msgstr "Tiền mặt"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__3
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__3
+msgid "Cash / bank transfer"
+msgstr "Tiền mặt / chuyển khoản"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Client ID"
+msgstr "Client ID"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Client Secret"
+msgstr "Client Secret"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
+msgid "Close"
+msgstr "Đóng"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__issued
+msgid "Code issued"
+msgstr "Đã cấp mã"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cài đặt cấu hình"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Confirm invoice %s before sending it to Hoadon30s."
+msgstr "Hãy xác nhận hóa đơn %s trước khi gửi lên Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Connected, but Hoadon30s lists no invoice serial yet."
+msgstr "Kết nối được, nhưng Hoadon30s chưa có ký hiệu hóa đơn nào."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid ""
+"Connected. Serials on Hoadon30s:\n"
+"%s"
+msgstr "Kết nối thành công. Các ký hiệu trên Hoadon30s:\n%s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Could not send to Hoadon30s: %s"
+msgstr "Không gửi được lên Hoadon30s: %s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__create_uid
+msgid "Created by"
+msgstr "Được tạo bởi"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__create_date
+msgid "Created on"
+msgstr "Được tạo vào"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__cus_email
+msgid "Customer Email"
+msgstr "Email khách hàng"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__4
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__4
+msgid "Debt offset"
+msgstr "Đối trừ công nợ"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_payment_type
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_payment_type
+msgid "Default Payment Method"
+msgstr "Hình thức thanh toán mặc định"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Delete on Hoadon30s"
+msgstr "Xóa trên Hoadon30s"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Delete this unsigned invoice on Hoadon30s?"
+msgstr "Xóa hóa đơn chưa ký này trên Hoadon30s?"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Deleted on Hoadon30s (ID %s)."
+msgstr "Đã xóa trên Hoadon30s (ID %s)."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Download PDF"
+msgstr "Tải PDF"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_out_invoice_tree_hd30s
+msgid "E-Invoice"
+msgstr "Hóa đơn điện tử"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_release_date
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_release_date
+msgid "E-Invoice Date"
+msgstr "Ngày hóa đơn điện tử"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_account_invoice_filter_hd30s
+msgid "E-Invoice Not Signed"
+msgstr "Hóa đơn điện tử chưa ký"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_number
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_number
+msgid "E-Invoice Number"
+msgstr "Số hóa đơn điện tử"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_payment_type
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_payment_type
+msgid "E-Invoice Payment Method"
+msgstr "Hình thức thanh toán (HĐĐT)"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_serial
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_serial
+msgid "E-Invoice Serial"
+msgstr "Ký hiệu hóa đơn điện tử"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__send_mail
+msgid "Email the Customer"
+msgstr "Gửi email cho khách"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/wizard/hd30s_cancel.py:0
+msgid "Enter the customer email to send the notice to."
+msgstr "Nhập email khách hàng để gửi thông báo."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__auto
+msgid "From the tax rate"
+msgstr "Theo % thuế"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_access_token
+msgid "Hd30S Access Token"
+msgstr "Access token Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_show
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_show
+msgid "Hd30S Show"
+msgstr "Hiện Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_token_expiry
+msgid "Hd30S Token Expiry"
+msgstr "Hạn token Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Hoadon30s"
+msgstr "Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_client_id
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_client_id
+msgid "Hoadon30s Client ID"
+msgstr "Client ID Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_client_secret
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_client_secret
+msgid "Hoadon30s Client Secret"
+msgstr "Client Secret Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_enabled
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_enabled
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Hoadon30s E-Invoice"
+msgstr "Hóa đơn điện tử Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_error
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_error
+msgid "Hoadon30s Error"
+msgstr "Lỗi Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_id_attr
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_id_attr
+msgid "Hoadon30s ID"
+msgstr "ID Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_scope
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_scope
+msgid "Hoadon30s Scope"
+msgstr "Scope Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_state
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_state
+msgid "Hoadon30s Status"
+msgstr "Trạng thái Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_base_url
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_base_url
+msgid "Hoadon30s URL"
+msgstr "URL Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_tax__hd30s_vat_code
+msgid "Hoadon30s VAT Rate"
+msgstr "Thuế suất Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid ""
+"Hoadon30s connection failed:\n"
+"%s"
+msgstr "Kết nối Hoadon30s thất bại:\n%s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s could not sign: %s"
+msgstr "Hoadon30s không ký được: %s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s gave no link for this invoice yet."
+msgstr "Hoadon30s chưa có link cho hóa đơn này."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s is not turned on for %s (Settings > Invoicing)."
+msgstr "Chưa bật Hoadon30s cho %s (Cài đặt > Hóa đơn)."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s only takes invoices in VND or USD, not %s."
+msgstr "Hoadon30s chỉ nhận hóa đơn bằng VND hoặc USD, không nhận %s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"Hoadon30s still shows this invoice as not signed. Check that remote signing "
+"is set up on Hoadon30s."
+msgstr "Hoadon30s vẫn báo hóa đơn này chưa ký. Kiểm tra xem đã cài ký số từ xa trên Hoadon30s chưa."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: %s"
+msgstr "Hoadon30s: %s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_account_tax__hd30s_vat_code
+msgid ""
+"How this tax is written on a Hoadon30s invoice. \"From the tax rate\" sends "
+"0, 5, 8 or 10 when the percentage matches, otherwise \"Other rate\"."
+msgstr "Thuế này ghi trên hóa đơn Hoadon30s thế nào. \"Theo % thuế\" gửi 0, 5, 8 hoặc 10 khi % khớp, ngược lại là \"Thuế suất khác\"."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__id
+msgid "ID"
+msgstr "ID"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s has no Hoadon30s lookup code yet."
+msgstr "Hóa đơn %s chưa có mã tra cứu Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s has no product line to send."
+msgstr "Hóa đơn %s không có dòng hàng nào để gửi."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s has not been sent to Hoadon30s yet."
+msgstr "Hóa đơn %s chưa được gửi lên Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/wizard/hd30s_cancel.py:0
+msgid "Invoice %s has not been sent to Hoadon30s."
+msgstr "Hóa đơn %s chưa được gửi lên Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s is already signed on Hoadon30s."
+msgstr "Hóa đơn %s đã ký trên Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"Invoice %s is already signed on Hoadon30s. Cancel it on Hoadon30s first "
+"(button \"Cancel on Hoadon30s\"), or issue a replacing / adjusting invoice "
+"there."
+msgstr "Hóa đơn %s đã ký trên Hoadon30s. Hãy hủy trên Hoadon30s trước (nút \"Hủy trên Hoadon30s\"), hoặc lập hóa đơn thay thế / điều chỉnh trên đó."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"Invoice %s mixes several VAT rates, but the Hoadon30s serial is set up for "
+"one VAT rate. Use a \"several VAT rates\" serial (Settings > Invoicing > "
+"Hoadon30s) or split the invoice."
+msgstr "Hóa đơn %s có nhiều mức thuế, nhưng ký hiệu Hoadon30s đang là loại một dòng thuế. Dùng ký hiệu \"nhiều dòng thuế\" (Cài đặt > Hóa đơn > Hoadon30s) hoặc tách hóa đơn."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_serial
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_serial
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Invoice Serial"
+msgstr "Ký hiệu hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_account_move
+msgid "Journal Entry"
+msgstr "Bút toán"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_account_move_line
+msgid "Journal Item"
+msgstr "Hạng mục bút toán"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_serial
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_serial
+msgid ""
+"Ký hiệu hóa đơn on Hoadon30s, e.g. 1C25TAA. Leave empty when only one VAT "
+"invoice template is active there."
+msgstr "Ký hiệu hóa đơn trên Hoadon30s, ví dụ 1C25TAA. Để trống nếu bên đó chỉ kích hoạt một mẫu hóa đơn GTGT."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"Line \"%s\" has several taxes; a Hoadon30s invoice line takes one VAT rate."
+msgstr "Dòng \"%s\" có nhiều thuế; mỗi dòng hóa đơn Hoadon30s chỉ nhận một thuế suất."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_lookup_code
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_lookup_code
+msgid "Lookup Code"
+msgstr "Mã tra cứu"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_lookup_url
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_lookup_url
+msgid "Lookup Website"
+msgstr "Trang tra cứu"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__move_id
+msgid "Move"
+msgstr "Bút toán"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__5
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__5
+msgid "No payment collected"
+msgstr "Không thu tiền"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__-2
+msgid "Not declared (KKKNT)"
+msgstr "Không kê khai nộp thuế (KKKNT)"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__none
+msgid "Not sent"
+msgstr "Chưa gửi"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__-1
+msgid "Not subject to VAT (KCT)"
+msgstr "Không chịu thuế (KCT)"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Only an invoice that is not signed yet can be deleted on Hoadon30s."
+msgstr "Chỉ xóa được hóa đơn chưa ký trên Hoadon30s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Only customer invoices go to Hoadon30s."
+msgstr "Chỉ hóa đơn bán hàng mới gửi lên Hoadon30s."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__6
+#: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__6
+msgid "Other"
+msgstr "Khác"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__-3
+msgid "Other rate"
+msgstr "Thuế suất khác"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Payment Method"
+msgstr "Hình thức thanh toán"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__reason
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Refresh Status"
+msgstr "Cập nhật trạng thái"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__rejected
+msgid "Rejected by tax authority"
+msgstr "Không đủ điều kiện cấp mã"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__replaced
+msgid "Replaced"
+msgstr "Bị thay thế"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Scope"
+msgstr "Scope"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"Send customer invoices to Hoadon30s (PA Viet Nam) and sign them from Odoo"
+msgstr "Gửi hóa đơn bán hàng lên Hoadon30s (PA Việt Nam) và ký ngay trong Odoo"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_auto_push
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_auto_push
+msgid "Send each customer invoice to Hoadon30s as soon as it is confirmed."
+msgstr "Tự gửi hóa đơn lên Hoadon30s ngay khi xác nhận."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_auto_push
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_auto_push
+msgid "Send on Confirm"
+msgstr "Gửi khi xác nhận"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Send to Hoadon30s"
+msgstr "Gửi lên Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Sent to Hoadon30s (ID %s)."
+msgstr "Đã gửi lên Hoadon30s (ID %s)."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__sent
+msgid "Sent to tax authority"
+msgstr "Đã gửi CQT"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__created
+msgid "Sent, not signed"
+msgstr "Đã gửi, chưa ký"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_multi_vat
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_multi_vat
+msgid "Several VAT Rates per Invoice"
+msgstr "Nhiều dòng thuế trên một hóa đơn"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Sign E-Invoice"
+msgstr "Ký hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_auto_sign
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_auto_sign
+msgid "Sign on Send"
+msgstr "Ký luôn khi gửi"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_auto_sign
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_auto_sign
+msgid ""
+"Sign right away when sending. Needs remote signing (HSM / ký số từ xa) set "
+"up on Hoadon30s."
+msgstr "Ký ngay khi gửi. Cần cài ký số từ xa (HSM) trên Hoadon30s."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid ""
+"Sign this invoice on Hoadon30s and send it to the tax authority? A signed "
+"invoice can no longer be changed."
+msgstr "Ký hóa đơn này trên Hoadon30s và gửi lên cơ quan thuế? Hóa đơn đã ký thì không sửa được nữa."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__signed
+msgid "Signed"
+msgstr "Đã ký"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Signed on Hoadon30s. %s"
+msgstr "Đã ký trên Hoadon30s. %s"
+
+#. module: isd_invoice
+#: model:ir.model,name:isd_invoice.model_account_tax
+msgid "Tax"
+msgstr "Thuế"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_code_cqt
+#: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_code_cqt
+msgid "Tax Authority Code"
+msgstr "Mã CQT"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Test Connection"
+msgstr "Kiểm tra kết nối"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
+msgid ""
+"The invoice is cancelled on Hoadon30s and reported to the tax authority. "
+"This cannot be undone."
+msgstr "Hóa đơn sẽ bị hủy trên Hoadon30s và báo lên cơ quan thuế. Không hoàn tác được."
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_multi_vat
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_multi_vat
+msgid ""
+"Tick when the serial above is a \"nhiều dòng thuế\" template, so one invoice"
+" may mix lines at 0%, 5%, 8% and 10%."
+msgstr "Tick khi ký hiệu ở trên là mẫu \"nhiều dòng thuế\", để một hóa đơn có thể có dòng 0%, 5%, 8% và 10%."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "URL"
+msgstr "URL"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "Update on Hoadon30s"
+msgstr "Cập nhật lên Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Updated on Hoadon30s."
+msgstr "Đã cập nhật lên Hoadon30s."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
+msgid "View Invoice"
+msgstr "Xem hóa đơn"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "e.g. 1C25TAA"
+msgstr "ví dụ 1C25TAA"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "in use"
+msgstr "đang dùng"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "not in use"
+msgstr "chưa dùng"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "one VAT rate"
+msgstr "một dòng thuế"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "several VAT rates"
+msgstr "nhiều dòng thuế"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "signing failed"
+msgstr "ký thất bại"

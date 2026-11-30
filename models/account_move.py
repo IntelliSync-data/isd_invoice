@@ -1,0 +1,366 @@
+# -*- coding: utf-8 -*-
+import logging
+import re
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_is_zero, float_round
+
+from ..services.hoadon30s import INVOICE_STATUS, Hoadon30sError
+from .res_company import PAYMENT_TYPES
+
+_logger = logging.getLogger(__name__)
+
+HD30S_STATES = [
+    ('none', 'Not sent'),
+    ('created', 'Sent, not signed'),
+    ('signed', 'Signed'),
+    ('sent', 'Sent to tax authority'),
+    ('issued', 'Code issued'),
+    ('replaced', 'Replaced'),
+    ('adjusted', 'Adjusted'),
+    ('cancelled', 'Cancelled'),
+    ('rejected', 'Rejected by tax authority'),
+]
+# states where the invoice may still change in Odoo
+HD30S_EDITABLE = ('none', 'created', 'cancelled')
+SUPPORTED_CURRENCIES = ('VND', 'USD')
+
+
+def _num(value, digits):
+    """Hoadon30s wants several amounts as strings: no float noise, no trailing zeros."""
+    text = ('%.*f' % (digits, float_round(value, precision_digits=digits)))
+    if '.' in text:
+        text = text.rstrip('0').rstrip('.')
+    return '0' if text in ('-0', '') else text
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    hd30s_state = fields.Selection(
+        HD30S_STATES, string='Hoadon30s Status', default='none', copy=False,
+        tracking=True, readonly=True)
+    hd30s_id_attr = fields.Char(string='Hoadon30s ID', copy=False, readonly=True)
+    hd30s_lookup_code = fields.Char(string='Lookup Code', copy=False, readonly=True)
+    hd30s_number = fields.Char(string='E-Invoice Number', copy=False, readonly=True)
+    hd30s_serial = fields.Char(string='E-Invoice Serial', copy=False, readonly=True)
+    hd30s_code_cqt = fields.Char(string='Tax Authority Code', copy=False, readonly=True)
+    hd30s_release_date = fields.Date(string='E-Invoice Date', copy=False, readonly=True)
+    hd30s_lookup_url = fields.Char(string='Lookup Website', copy=False, readonly=True)
+    hd30s_error = fields.Text(string='Hoadon30s Error', copy=False, readonly=True)
+    hd30s_payment_type = fields.Selection(
+        PAYMENT_TYPES, string='E-Invoice Payment Method',
+        compute='_compute_hd30s_payment_type', store=True, readonly=False, precompute=True)
+    hd30s_show = fields.Boolean(compute='_compute_hd30s_show')
+
+    @api.depends('company_id')
+    def _compute_hd30s_payment_type(self):
+        for move in self:
+            if not move.hd30s_payment_type:
+                move.hd30s_payment_type = move.company_id.hd30s_payment_type or '3'
+
+    @api.depends('company_id.hd30s_enabled', 'move_type')
+    def _compute_hd30s_show(self):
+        for move in self:
+            move.hd30s_show = move.company_id.hd30s_enabled and move.move_type == 'out_invoice'
+
+    # ------------------------------------------------------------ odoo flow
+    def _post(self, soft=True):
+        posted = super()._post(soft=soft)
+        for move in posted.filtered(lambda m: m.move_type == 'out_invoice'
+                                    and m.company_id.hd30s_enabled
+                                    and m.company_id.hd30s_auto_push
+                                    and m.hd30s_state in ('none', 'created')):
+            # a Hoadon30s problem must not stop the invoice from being confirmed
+            try:
+                with self.env.cr.savepoint():
+                    move._hd30s_push(sign=move.company_id.hd30s_auto_sign)
+            except (UserError, Hoadon30sError) as e:
+                move.hd30s_error = str(e)
+                move.message_post(body=_('Could not send to Hoadon30s: %s', e))
+        return posted
+
+    def button_draft(self):
+        self._hd30s_check_editable()
+        return super().button_draft()
+
+    def button_cancel(self):
+        self._hd30s_check_editable()
+        return super().button_cancel()
+
+    def _hd30s_check_editable(self):
+        locked = self.filtered(lambda m: m.hd30s_state not in HD30S_EDITABLE)
+        if locked:
+            raise UserError(_(
+                'Invoice %s is already signed on Hoadon30s. Cancel it on Hoadon30s first '
+                '(button "Cancel on Hoadon30s"), or issue a replacing / adjusting invoice there.',
+                ', '.join(locked.mapped('name'))))
+
+    # -------------------------------------------------------------- buttons
+    def action_hd30s_push(self):
+        for move in self:
+            move._hd30s_push(sign=move.company_id.hd30s_auto_sign)
+        return True
+
+    def action_hd30s_sign(self):
+        # not sent yet: sent and signed in one go; sent: updated and signed
+        for move in self:
+            move._hd30s_push(sign=True)
+        return True
+
+    def action_hd30s_refresh(self):
+        for move in self:
+            move._hd30s_sync()
+        return True
+
+    def action_hd30s_view(self):
+        return self._hd30s_open('view')
+
+    def action_hd30s_pdf(self):
+        return self._hd30s_open('pdf-download')
+
+    def action_hd30s_delete(self):
+        self.ensure_one()
+        if self.hd30s_state != 'created':
+            raise UserError(_('Only an invoice that is not signed yet can be deleted on Hoadon30s.'))
+        self._hd30s_call(lambda c: c.delete_invoice(self.hd30s_id_attr))
+        self.message_post(body=_('Deleted on Hoadon30s (ID %s).', self.hd30s_id_attr))
+        self.write({
+            'hd30s_state': 'none', 'hd30s_id_attr': False, 'hd30s_lookup_code': False,
+            'hd30s_number': False, 'hd30s_serial': False, 'hd30s_code_cqt': False,
+            'hd30s_release_date': False, 'hd30s_lookup_url': False, 'hd30s_error': False,
+        })
+        return True
+
+    def action_hd30s_cancel(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Cancel on Hoadon30s'),
+            'res_model': 'isd.invoice.hd30s.cancel',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_move_id': self.id},
+        }
+
+    # ------------------------------------------------------------ internals
+    def _hd30s_call(self, fn):
+        self.ensure_one()
+        if not self.company_id.hd30s_enabled:
+            raise UserError(_('Hoadon30s is not turned on for %s (Settings > Invoicing).',
+                              self.company_id.name))
+        try:
+            return fn(self.company_id._hd30s_client())
+        except Hoadon30sError as e:
+            raise UserError(_('Hoadon30s: %s', e)) from e
+
+    def _hd30s_push(self, sign=False):
+        """Create the invoice on Hoadon30s, or update it when it is already there.
+
+        Signing goes through the same call with autoSign=1, which signs on the
+        Hoadon30s side (remote signing) and sends it to the tax authority.
+        """
+        self.ensure_one()
+        if self.move_type != 'out_invoice':
+            raise UserError(_('Only customer invoices go to Hoadon30s.'))
+        if self.state != 'posted':
+            raise UserError(_('Confirm invoice %s before sending it to Hoadon30s.', self.display_name))
+        if self.hd30s_state not in ('none', 'created'):
+            raise UserError(_('Invoice %s is already signed on Hoadon30s.', self.name))
+        update = bool(self.hd30s_id_attr)
+        payload = self._hd30s_payload(sign=sign)
+        res = self._hd30s_call(lambda c: c.create_invoice(payload))
+
+        vals = {'hd30s_error': False, 'hd30s_state': 'created'}
+        if res.get('id_attr'):
+            vals['hd30s_id_attr'] = res['id_attr']
+        if res.get('lookup_code'):
+            vals['hd30s_lookup_code'] = res['lookup_code']
+        self.write(vals)
+        self.message_post(body=_('Updated on Hoadon30s.') if update else
+                          _('Sent to Hoadon30s (ID %s).', self.hd30s_id_attr))
+
+        if sign:
+            sign_status = res.get('autoSign')
+            if sign_status not in (None, 200, '200'):
+                msg = res.get('msgAutoSign') or _('signing failed')
+                self.hd30s_error = msg
+                self.message_post(body=_('Hoadon30s could not sign: %s', msg))
+            else:
+                self.message_post(body=_('Signed on Hoadon30s. %s', res.get('msgSendCQT') or ''))
+        if self.hd30s_id_attr:
+            try:
+                self._hd30s_sync()
+            except UserError as e:  # the invoice is there; the status can be fetched later
+                _logger.warning('Hoadon30s sync after push failed for %s: %s', self.name, e)
+        if sign and self.hd30s_state == 'created' and not self.hd30s_error:
+            self.hd30s_error = _('Hoadon30s still shows this invoice as not signed. '
+                                 'Check that remote signing is set up on Hoadon30s.')
+        return res
+
+    def _hd30s_sync(self):
+        self.ensure_one()
+        if not self.hd30s_id_attr:
+            raise UserError(_('Invoice %s has not been sent to Hoadon30s yet.', self.name))
+        res = self._hd30s_call(lambda c: c.sync_invoice(self.hd30s_id_attr))
+        data = res.get('data') or {}
+        vals = {}
+        status = res.get('statusInv')
+        if status is not None:
+            try:
+                vals['hd30s_state'] = INVOICE_STATUS.get(int(status), self.hd30s_state)
+            except (TypeError, ValueError):
+                pass
+        for key, field in (('no', 'hd30s_number'), ('serial', 'hd30s_serial'),
+                           ('code_cqt', 'hd30s_code_cqt'), ('lookup_code', 'hd30s_lookup_code'),
+                           ('domain_lookup', 'hd30s_lookup_url')):
+            if data.get(key):
+                vals[field] = str(data[key])
+        if data.get('date_release'):
+            vals['hd30s_release_date'] = str(data['date_release'])[:10]
+        if vals.get('hd30s_state') in ('signed', 'sent', 'issued'):
+            vals['hd30s_error'] = False
+        self.write(vals)
+        return res
+
+    def _hd30s_open(self, suffix):
+        self.ensure_one()
+        if not self.hd30s_lookup_code:
+            raise UserError(_('Invoice %s has no Hoadon30s lookup code yet.', self.name))
+        res = self._hd30s_call(lambda c: c.lookup(self.hd30s_lookup_code))
+        link = (res.get('hash') or '').strip()
+        if not link:
+            raise UserError(_('Hoadon30s gave no link for this invoice yet.'))
+        if not link.startswith('http'):
+            link = self.company_id.hd30s_base_url.rstrip('/') + '/' + link.lstrip('/')
+        return {'type': 'ir.actions.act_url', 'url': link.rstrip('/') + '/' + suffix, 'target': 'new'}
+
+    # -------------------------------------------------------------- payload
+    def _hd30s_payload(self, sign=False):
+        self.ensure_one()
+        company = self.company_id
+        currency = self.currency_id
+        if currency.name not in SUPPORTED_CURRENCIES:
+            raise UserError(_('Hoadon30s only takes invoices in VND or USD, not %s.', currency.name))
+        digits = currency.decimal_places
+        price_digits = max(digits, self.env['decimal.precision'].precision_get('Product Price'))
+
+        details = []
+        vat_codes = set()
+        discount_total = 0.0
+        has_discount = False
+        lines = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        if not lines:
+            raise UserError(_('Invoice %s has no product line to send.', self.name))
+        for num, line in enumerate(lines, start=1):
+            vat_rate, vat_other = line._hd30s_vat()
+            vat_codes.add((vat_rate, vat_other))
+            subtotal = line.price_subtotal
+            vat_amount = line.price_total - line.price_subtotal
+            qty = line.quantity
+            feature = 1
+            if currency.compare_amounts(subtotal, 0) < 0:
+                # a negative line is a discount line ("Chiết khấu" on the invoice)
+                feature = 3
+                has_discount = True
+                discount_total += -subtotal
+                subtotal, vat_amount = -subtotal, -vat_amount
+                qty = abs(qty)
+            if qty and line.discount < 100:
+                gross = subtotal / (1 - line.discount / 100.0)
+                price = gross / qty
+            else:
+                price = line.price_unit
+                gross = price * qty
+            line_discount = gross - subtotal if feature == 1 else 0.0
+            item = {
+                'num': num,
+                'name': (line.name or line.product_id.display_name or '').strip(),
+                'code': line.product_id.default_code or (line.product_id and str(line.product_id.id)) or 'NA',
+                'unit': line.product_uom_id.name or '-',
+                'quantity': qty,
+                'price': _num(price, price_digits),
+                'total': _num(gross, digits),
+                'vatRate': vat_rate,
+                'vatAmount': _num(vat_amount, digits),
+                'amount': _num(subtotal + vat_amount, digits),
+                'feature': feature,
+            }
+            if vat_other is not None:
+                item['vatRateOther'] = vat_other
+            if feature == 1 and not float_is_zero(line_discount, precision_digits=digits):
+                has_discount = True
+                discount_total += line_discount
+                item['discount'] = int(round(line.discount))
+                item['discountAmount'] = _num(line_discount, digits)
+            details.append(item)
+
+        if len(vat_codes) > 1 and not company.hd30s_multi_vat:
+            raise UserError(_(
+                'Invoice %s mixes several VAT rates, but the Hoadon30s serial is set up for one '
+                'VAT rate. Use a "several VAT rates" serial (Settings > Invoicing > Hoadon30s) '
+                'or split the invoice.', self.name))
+        vat_rate, vat_other = sorted(vat_codes, key=lambda c: (c[0], c[1] or 0))[-1]
+
+        partner = self.partner_id
+        commercial = partner.commercial_partner_id
+        tax_code = re.sub(r'[^0-9-]', '', commercial.vat or '')
+        address = ', '.join(p.strip() for p in (partner._display_address(without_company=True) or '').split('\n')
+                            if p.strip())
+        payload = {
+            'init_invoice': 'HDGTGT',
+            'action': 'update' if self.hd30s_id_attr else 'create',
+            'date_export': fields.Date.to_string(self.invoice_date or fields.Date.context_today(self)),
+            'order_code': self.name,
+            'customer_code': commercial.ref or '',
+            'currency': currency.name,
+            'exchange_rate': 1 if currency == company.currency_id or not self.amount_total else
+            round(abs(self.amount_total_signed / self.amount_total), 2),
+            'discount': 1 if has_discount else 0,
+            'vat_rate': vat_rate,
+            'vat_amount': float_round(self.amount_tax, precision_digits=digits),
+            'total': float_round(self.amount_untaxed, precision_digits=digits),
+            'amount': float_round(self.amount_total, precision_digits=digits),
+            'payment_type': int(self.hd30s_payment_type or company.hd30s_payment_type or 3),
+            'cus_address': address[:255],
+            'cus_email': (partner.email or commercial.email or '')[:50],
+            'cus_phone': (partner.phone or partner.mobile or commercial.phone or '')[:20],
+            'detail': details,
+            'autoSign': 1 if sign else 0,
+        }
+        if vat_other is not None:
+            payload['vat_rate_other'] = vat_other
+        if has_discount:
+            payload['discount_amount'] = float_round(discount_total, precision_digits=digits)
+        if self.hd30s_id_attr:
+            payload['id_attr'] = self.hd30s_id_attr
+        else:
+            payload['id_partner'] = self.id
+        if company.hd30s_serial:
+            payload['serial'] = company.hd30s_serial.strip()
+        if commercial.is_company or tax_code:
+            payload['cus_name'] = commercial.name
+            if tax_code:
+                payload['cus_taxCode'] = tax_code
+            if partner != commercial:
+                payload['cus_buyer'] = partner.name
+        else:
+            payload['cus_buyer'] = partner.name
+        return payload
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    def _hd30s_vat(self):
+        """(vat_rate, vat_rate_other) of this line; no VAT tax means "not subject" (KCT)."""
+        self.ensure_one()
+        taxes = self.tax_ids.flatten_taxes_hierarchy()
+        if not taxes:
+            return -1, None
+        if len(taxes) > 1:
+            raise UserError(_(
+                'Line "%s" has several taxes; a Hoadon30s invoice line takes one VAT rate.',
+                self.name or self.product_id.display_name))
+        return taxes._hd30s_vat()

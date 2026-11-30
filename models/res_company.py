@@ -1,0 +1,55 @@
+# -*- coding: utf-8 -*-
+from odoo import fields, models
+
+from ..services.hoadon30s import DEFAULT_BASE_URL, DEFAULT_SCOPE, Hoadon30sClient
+
+PAYMENT_TYPES = [
+    ('1', 'Cash'),
+    ('2', 'Bank transfer'),
+    ('3', 'Cash / bank transfer'),
+    ('4', 'Debt offset'),
+    ('5', 'No payment collected'),
+    ('6', 'Other'),
+]
+
+
+class ResCompany(models.Model):
+    _inherit = 'res.company'
+
+    hd30s_enabled = fields.Boolean(string='Hoadon30s E-Invoice')
+    hd30s_base_url = fields.Char(string='Hoadon30s URL', default=DEFAULT_BASE_URL)
+    hd30s_client_id = fields.Char(string='Hoadon30s Client ID', groups='base.group_system')
+    hd30s_client_secret = fields.Char(string='Hoadon30s Client Secret', groups='base.group_system')
+    hd30s_scope = fields.Char(string='Hoadon30s Scope', default=DEFAULT_SCOPE, groups='base.group_system')
+    hd30s_serial = fields.Char(
+        string='Invoice Serial',
+        help='Ký hiệu hóa đơn on Hoadon30s, e.g. 1C25TAA. Leave empty when only one '
+             'VAT invoice template is active there.')
+    hd30s_multi_vat = fields.Boolean(
+        string='Several VAT Rates per Invoice',
+        help='Tick when the serial above is a "nhiều dòng thuế" template, so one invoice '
+             'may mix lines at 0%, 5%, 8% and 10%.')
+    hd30s_payment_type = fields.Selection(PAYMENT_TYPES, string='Default Payment Method', default='3')
+    hd30s_auto_push = fields.Boolean(
+        string='Send on Confirm',
+        help='Send each customer invoice to Hoadon30s as soon as it is confirmed.')
+    hd30s_auto_sign = fields.Boolean(
+        string='Sign on Send',
+        help='Sign right away when sending. Needs remote signing (HSM / ký số từ xa) '
+             'set up on Hoadon30s.')
+    hd30s_access_token = fields.Char(groups='base.group_system', copy=False)
+    hd30s_token_expiry = fields.Float(groups='base.group_system', copy=False)
+
+    def _hd30s_client(self):
+        self.ensure_one()
+        company = self.sudo()
+
+        def store_token(token, expiry):
+            company.write({'hd30s_access_token': token, 'hd30s_token_expiry': expiry})
+
+        return Hoadon30sClient(
+            company.hd30s_client_id, company.hd30s_client_secret,
+            base_url=company.hd30s_base_url, scope=company.hd30s_scope,
+            token=company.hd30s_access_token, token_expiry=company.hd30s_token_expiry,
+            on_token=store_token,
+        )
