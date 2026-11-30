@@ -177,6 +177,24 @@ class TestHoadon30s(AccountTestInvoicingCommon):
         self.assertEqual(p['discount_amount'], 20.0)
         self.assertEqual(p['total'], 80.0)
 
+    def test_tax_id(self):
+        move = self._invoice()
+        company = self.customer
+        for vat, expected in (('VN 0312345678', '0312345678'), ('0312345678-001', '0312345678-001'),
+                              ('0312.345.678', '0312345678'), ('0312345678001', '0312345678001')):
+            company.vat = vat
+            self.assertEqual(move._hd30s_payload()['cus_taxCode'], expected)
+        company.vat = 'US12345'
+        with self.assertRaisesRegex(UserError, 'Cong ty ABC'):
+            move._hd30s_payload()
+        # a foreign customer: company name only, no Vietnamese tax ID
+        company.country_id = self.env.ref('base.us')
+        p = move._hd30s_payload()
+        self.assertNotIn('cus_taxCode', p)
+        self.assertEqual(p['cus_name'], 'Cong ty ABC')
+        company.write({'vat': False, 'country_id': self.env.ref('base.vn').id})
+        self.assertNotIn('cus_taxCode', move._hd30s_payload())
+
     def test_currency_not_supported(self):
         eur = self.setup_other_currency('EUR')
         move = self._invoice(post=False)

@@ -237,6 +237,30 @@ class AccountMove(models.Model):
         return {'type': 'ir.actions.act_url', 'url': link.rstrip('/') + '/' + suffix, 'target': 'new'}
 
     # -------------------------------------------------------------- payload
+    @api.model
+    def _hd30s_tax_code(self, commercial):
+        """Vietnamese tax ID as Hoadon30s takes it: 10 digits, or 10 + 3 for a branch.
+
+        A foreign customer's tax ID is not a Vietnamese MST: the invoice carries the
+        company name only. A wrong Vietnamese MST stops here with the customer named,
+        instead of Hoadon30s answering "cus_taxCode" alone.
+        """
+        vat = (commercial.vat or '').strip()
+        if not vat:
+            return ''
+        if commercial.country_id and commercial.country_id.code != 'VN':
+            return ''
+        code = re.sub(r'[\s.]', '', vat.upper())
+        if code.startswith('VN'):
+            code = code[2:]
+        if not re.fullmatch(r'\d{10}(-?\d{3})?', code):
+            raise UserError(_(
+                'The Tax ID of customer %(name)s is "%(vat)s", which is not a Vietnamese tax ID. '
+                'It needs 10 digits, or 13 for a branch (e.g. 0312345678 or 0312345678-001). '
+                'Fix it on the customer, or clear it when the customer has none.',
+                name=commercial.display_name, vat=vat))
+        return code
+
     def _hd30s_payload(self, sign=False):
         self.ensure_one()
         company = self.company_id
@@ -305,7 +329,7 @@ class AccountMove(models.Model):
 
         partner = self.partner_id
         commercial = partner.commercial_partner_id
-        tax_code = re.sub(r'[^0-9-]', '', commercial.vat or '')
+        tax_code = self._hd30s_tax_code(commercial)
         address = ', '.join(p.strip() for p in (partner._display_address(without_company=True) or '').split('\n')
                             if p.strip())
         payload = {

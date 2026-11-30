@@ -651,6 +651,19 @@ msgid "Test Connection"
 msgstr "Kiểm tra kết nối"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"The Tax ID of customer %(name)s is \"%(vat)s\", which is not a Vietnamese "
+"tax ID. It needs 10 digits, or 13 for a branch (e.g. 0312345678 or "
+"0312345678-001). Fix it on the customer, or clear it when the customer has "
+"none."
+msgstr ""
+"Mã số thuế (Tax ID) của khách %(name)s là \"%(vat)s\", không phải MST Việt "
+"Nam. MST cần 10 số, hoặc 13 số với chi nhánh (ví dụ 0312345678 hoặc "
+"0312345678-001). Sửa lại trên khách hàng, hoặc để trống nếu khách không có MST."
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
 msgid ""
 "The invoice is cancelled on Hoadon30s and reported to the tax authority. "
