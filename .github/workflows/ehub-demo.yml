@@ -1,0 +1,90 @@
+  name: Update ISD Invoice Ehub
+
+  on:
+    push:
+      branches:
+        - ehub
+
+  jobs:
+    update:
+      runs-on: ubuntu-latest
+      
+      steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        
+      - name: Deploy isd_invoice to Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EHUB_HOST }}
+          username: ${{ secrets.EHUB_USERNAME }}
+          key: ${{ secrets.EHUB_SSH_KEY }}
+          script_stop: true
+          script: |
+            # Clone if not exists, otherwise update
+            if [ ! -d /opt/addons-system/isd_invoice/.git ]; then
+              sudo mkdir -p /opt/addons-system
+              sudo chown odoo:odoo /opt/addons-system
+              sudo -u odoo git clone git@github-odoo:IntelliSync-data/isd_invoice.git /opt/addons-system/isd_invoice
+              cd /opt/addons-system/isd_invoice && git checkout ehub
+            else
+              # ubuntu only have permission to run git commands, so we need to use sudo -u odoo to run git commands as odoo user
+              sudo -u odoo bash -c "cd /opt/addons-system/isd_invoice && git fetch origin && git reset --hard origin/ehub" 
+            fi
+
+            # Sync isd_invoice directory with rsync (including deletions)
+            sudo mkdir -p /opt/custom-addons/isd_invoice
+            sudo rsync -a --delete --delete-excluded \
+              --exclude='.git' --exclude='.github' --exclude='__pycache__' \
+              /opt/addons-system/isd_invoice/ /opt/custom-addons/isd_invoice/
+
+      - name: Update isd_invoice Module
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EHUB_HOST }}
+          username: ${{ secrets.EHUB_USERNAME }}
+          key: ${{ secrets.EHUB_SSH_KEY }}
+          script: |
+            # -u FIRST, then update_list. A module that is not installed yet is skipped by -u: install it once from Apps
+            echo "Updating isd_invoice module..."
+            sudo -u odoo /opt/odoo-venv/bin/python /opt/odoo18/odoo-bin -c /etc/odoo/odoo.conf -d ${{ secrets.EHUB_DB_NAME }} -u isd_invoice --stop-after-init --no-http
+            if [ $? -ne 0 ]; then
+              echo "Module update FAILED, last lines of the Odoo log:"
+              sudo tail -n 60 /var/log/odoo/odoo.log
+              exit 1
+            fi
+
+            echo "Updating apps list..."
+            echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u odoo /opt/odoo-venv/bin/python /opt/odoo18/odoo-bin shell -c /etc/odoo/odoo.conf -d ${{ secrets.EHUB_DB_NAME }} --no-http
+            if [ $? -ne 0 ]; then
+              echo "update_list() FAILED"
+              exit 1
+            fi
+
+      - name: Restart Odoo Service
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EHUB_HOST }}
+          username: ${{ secrets.EHUB_USERNAME }}
+          key: ${{ secrets.EHUB_SSH_KEY }}
+          script: |
+            sudo systemctl restart odoo
+
+      - name: Verify Odoo Service
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EHUB_HOST }}
+          username: ${{ secrets.EHUB_USERNAME }}
+          key: ${{ secrets.EHUB_SSH_KEY }}
+          script: |
+            sleep 5
+            if sudo systemctl is-active --quiet odoo; then
+              echo "Odoo restarted successfully"
+            else
+              echo "Odoo failed to restart"
+              echo "=== systemctl status ==="
+              sudo systemctl status odoo --no-pager
+              echo "=== Last 50 lines of Odoo log ==="
+              sudo tail -n 50 /var/log/odoo/odoo.log
+              exit 1
+            fi
