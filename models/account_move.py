@@ -349,7 +349,7 @@ class AccountMove(models.Model):
             'payment_type': int(self.hd30s_payment_type or company.hd30s_payment_type or 3),
             'cus_address': address[:255],
             'cus_email': (partner.email or commercial.email or '')[:50],
-            'cus_phone': (partner.phone or partner.mobile or commercial.phone or '')[:20],
+            'cus_phone': (partner.phone or commercial.phone or '')[:20],
             'detail': details,
             'autoSign': 1 if sign else 0,
         }
