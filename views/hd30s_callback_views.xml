@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hd30s_callback_list" model="ir.ui.view">
+        <field name="name">isd.invoice.hd30s.callback.list</field>
+        <field name="model">isd.invoice.hd30s.callback</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="result == 'error'"
+                  decoration-muted="result == 'not_found'" decoration-success="result in ('synced', 'deleted')">
+                <field name="create_date" string="Received"/>
+                <field name="method"/>
+                <field name="remote_addr"/>
+                <field name="move_name"/>
+                <field name="result"/>
+                <field name="note"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hd30s_callback_form" model="ir.ui.view">
+        <field name="name">isd.invoice.hd30s.callback.form</field>
+        <field name="model">isd.invoice.hd30s.callback</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date" string="Received"/>
+                            <field name="method"/>
+                            <field name="remote_addr"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="result"/>
+                            <field name="move_id"/>
+                            <field name="move_name"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <separator string="Data Received"/>
+                    <field name="payload" widget="CopyClipboardText"/>
+                    <separator string="Headers"/>
+                    <field name="headers"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hd30s_callback_search" model="ir.ui.view">
+        <field name="name">isd.invoice.hd30s.callback.search</field>
+        <field name="model">isd.invoice.hd30s.callback</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="move_name"/>
+                <field name="payload"/>
+                <filter string="Errors" name="errors" domain="[('result', 'in', ('error', 'not_found'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hd30s_callback" model="ir.actions.act_window">
+        <field name="name">Hoadon30s Callbacks</field>
+        <field name="res_model">isd.invoice.hd30s.callback</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No call from Hoadon30s yet</p>
+            <p>Paste the callback link from Settings &gt; Invoicing &gt; Hoadon30s into Hoadon30s.
+               Every call it makes shows here with the data it sent.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_hd30s_callback" name="Hoadon30s Callbacks"
+              parent="account.menu_finance_configuration" action="action_hd30s_callback"
+              groups="account.group_account_manager" sequence="200"/>
+</odoo>
