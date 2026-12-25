@@ -51,6 +51,27 @@
                                 <button name="action_hd30s_test_connection" type="object"
                                         string="Test Connection" icon="fa-plug" class="btn-link"/>
                             </div>
+                            <div class="row mt16">
+                                <label for="hd30s_callback_url" string="Callback URL" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_callback_url" widget="CopyClipboardChar"
+                                       invisible="not hd30s_callback_url"/>
+                                <span class="text-muted col" invisible="hd30s_callback_url">
+                                    Save the settings to get the link.
+                                </span>
+                            </div>
+                            <div class="text-muted small">
+                                Paste this link into Hoadon30s. When an invoice is signed there, its order
+                                moves to Invoiced; when it is deleted there, it is deleted here and its order
+                                is cancelled.
+                            </div>
+                            <div>
+                                <button name="action_hd30s_callback_log" type="object"
+                                        string="Callback Log" icon="fa-list" class="btn-link"/>
+                                <button name="action_hd30s_new_callback_link" type="object"
+                                        string="New Link" icon="fa-refresh" class="btn-link"
+                                        invisible="not hd30s_callback_url"
+                                        confirm="The current link stops working. Paste the new one into Hoadon30s. Go on?"/>
+                            </div>
                         </div>
                     </setting>
                 </block>

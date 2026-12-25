@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'E-Invoice Hoadon30s (by ISD)',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'ISD Modules',
     'summary': 'Send customer invoices to Hoadon30s (PA Viet Nam), sign them, '
                'follow their tax-authority status and open the PDF',
@@ -14,6 +14,9 @@ E-Invoice Hoadon30s (by ISD)
   View invoice, Download PDF, Delete (unsigned) and Cancel (signed)
 * Invoice number, tax authority code, lookup code and status are kept on the invoice
 * Map each tax to its Hoadon30s VAT rate (0, 5, 8, 10, KCT, KKKNT, other)
+* Callback link for Hoadon30s: a signed invoice moves its Profile Management
+  order to Invoiced; a deleted one is deleted in Odoo and cancels the order.
+  Every call is kept under Invoicing > Configuration > Hoadon30s Callbacks
     """,
     'author': 'IntelliSyncData',
     'website': 'https://intellisyncdata.com',
@@ -26,6 +29,7 @@ E-Invoice Hoadon30s (by ISD)
         'views/account_tax_views.xml',
         'views/account_move_views.xml',
         'wizard/hd30s_cancel_views.xml',
+        'views/hd30s_callback_views.xml',
     ],
     'installable': True,
     'application': False,

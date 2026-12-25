@@ -24,6 +24,8 @@ HD30S_STATES = [
 ]
 # states where the invoice may still change in Odoo
 HD30S_EDITABLE = ('none', 'created', 'cancelled')
+# signed on Hoadon30s, whatever the tax authority says next
+HD30S_SIGNED = ('signed', 'sent', 'issued')
 SUPPORTED_CURRENCIES = ('VND', 'USD')
 
 
@@ -66,6 +68,61 @@ class AccountMove(models.Model):
             move.hd30s_show = move.company_id.hd30s_enabled and move.move_type == 'out_invoice'
 
     # ------------------------------------------------------------ odoo flow
+    def write(self, vals):
+        becoming_signed = self.browse()
+        if vals.get('hd30s_state') in HD30S_SIGNED:
+            becoming_signed = self.filtered(lambda m: m.hd30s_state not in HD30S_SIGNED)
+        res = super().write(vals)
+        if becoming_signed:
+            becoming_signed._hd30s_notify('signed')
+        return res
+
+    def _hd30s_notify(self, event):
+        """Tell the orders of other modules about this invoice (isd_profile_management:
+        signed moves the order to Invoiced, deleted cancels it). A problem there must
+        not undo what happened on Hoadon30s."""
+        if 'user.profile' not in self.env or not hasattr(self.env['user.profile'], '_on_invoice_event'):
+            return
+        Orders = self.env['user.profile'].sudo()
+        for move in self:
+            number = move.hd30s_number
+            if number and move.hd30s_serial:
+                number = '%s-%s' % (move.hd30s_serial, number)
+            try:
+                with self.env.cr.savepoint():
+                    Orders._on_invoice_event(move, event, invoice_number=number or move.name,
+                                             invoice_date=move.hd30s_release_date or move.invoice_date)
+            except Exception:
+                _logger.exception('isd_invoice: could not update the orders of %s (%s)', move.name, event)
+
+    def _hd30s_remote_deleted(self):
+        """The invoice was deleted on Hoadon30s: delete it here too, or cancel it
+        when Odoo does not allow deleting it. Returns what was done, as text."""
+        self.ensure_one()
+        name = self.name
+        self._hd30s_notify('deleted')
+        self.write({
+            'hd30s_state': 'none', 'hd30s_id_attr': False, 'hd30s_lookup_code': False,
+            'hd30s_number': False, 'hd30s_serial': False, 'hd30s_code_cqt': False,
+            'hd30s_release_date': False, 'hd30s_lookup_url': False, 'hd30s_error': False,
+        })
+        move = self.sudo()
+        try:
+            with self.env.cr.savepoint():
+                if move.state != 'draft':
+                    move.button_draft()
+                move.unlink()
+            _logger.info('isd_invoice: invoice %s deleted after its deletion on Hoadon30s', name)
+            return _('Invoice %s deleted.', name)
+        except Exception as e:
+            _logger.warning('isd_invoice: could not delete invoice %s (%s), cancelling it', name, e)
+        if move.state != 'draft':
+            move.button_draft()
+        move.button_cancel()
+        move.message_post(body=_('Deleted on Hoadon30s. Odoo does not allow deleting this invoice, '
+                                 'so it was cancelled.'))
+        return _('Invoice %s cancelled (Odoo does not allow deleting it).', name)
+
     def _post(self, soft=True):
         posted = super()._post(soft=soft)
         for move in posted.filtered(lambda m: m.move_type == 'out_invoice'

@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_isd_invoice_hd30s_cancel,isd.invoice.hd30s.cancel,model_isd_invoice_hd30s_cancel,account.group_account_invoice,1,1,1,1
+access_isd_invoice_hd30s_callback_manager,isd.invoice.hd30s.callback manager,model_isd_invoice_hd30s_callback,account.group_account_manager,1,0,0,1

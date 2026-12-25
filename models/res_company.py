@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+import secrets
+
+from odoo import api, fields, models
 
 from ..services.hoadon30s import DEFAULT_BASE_URL, DEFAULT_SCOPE, Hoadon30sClient
 
@@ -39,6 +41,22 @@ class ResCompany(models.Model):
              'set up on Hoadon30s.')
     hd30s_access_token = fields.Char(groups='base.group_system', copy=False)
     hd30s_token_expiry = fields.Float(groups='base.group_system', copy=False)
+    # Secret part of the callback link given to Hoadon30s; one per company
+    hd30s_callback_token = fields.Char(groups='base.group_system', copy=False)
+    hd30s_callback_url = fields.Char(
+        string='Callback URL', compute='_compute_hd30s_callback_url',
+        help='Paste this link into Hoadon30s so it tells Odoo when an invoice is signed or deleted.')
+
+    @api.depends('hd30s_callback_token')
+    def _compute_hd30s_callback_url(self):
+        base = (self.env['ir.config_parameter'].sudo().get_param('web.base.url') or '').rstrip('/')
+        for company in self:
+            token = company.sudo().hd30s_callback_token
+            company.hd30s_callback_url = token and '%s/isd_invoice/hd30s/callback/%s' % (base, token)
+
+    def _hd30s_new_callback_token(self):
+        for company in self.sudo():
+            company.hd30s_callback_token = secrets.token_urlsafe(24)
 
     def _hd30s_client(self):
         self.ensure_one()

@@ -20,6 +20,27 @@ class ResConfigSettings(models.TransientModel):
     hd30s_payment_type = fields.Selection(related='company_id.hd30s_payment_type', readonly=False)
     hd30s_auto_push = fields.Boolean(related='company_id.hd30s_auto_push', readonly=False)
     hd30s_auto_sign = fields.Boolean(related='company_id.hd30s_auto_sign', readonly=False)
+    # A default, not a related: the settings form reads a new record through
+    # onchange, which leaves this non-stored compute at False
+    hd30s_callback_url = fields.Char(
+        string='Callback URL', readonly=True,
+        default=lambda self: self.env.company.hd30s_callback_url)
+
+    def set_values(self):
+        super().set_values()
+        for settings in self:
+            company = settings.company_id.sudo()
+            if company.hd30s_enabled and not company.hd30s_callback_token:
+                company._hd30s_new_callback_token()
+
+    def action_hd30s_new_callback_link(self):
+        """Make a new callback link; the old one stops working at once."""
+        self.ensure_one()
+        self.company_id._hd30s_new_callback_token()
+        return {'type': 'ir.actions.client', 'tag': 'reload'}
+
+    def action_hd30s_callback_log(self):
+        return self.env['ir.actions.act_window']._for_xml_id('isd_invoice.action_hd30s_callback')
 
     def action_hd30s_test_connection(self):
         """Log in with the values on screen (saved or not) and list the serials."""

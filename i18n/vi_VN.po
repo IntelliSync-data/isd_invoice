@@ -733,3 +733,52 @@ msgstr "nhiều dòng thuế"
 #: code:addons/isd_invoice/models/account_move.py:0
 msgid "signing failed"
 msgstr "ký thất bại"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_callback_url
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_callback_url
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Callback URL"
+msgstr "Link callback"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Callback Log"
+msgstr "Nhật ký callback"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "New Link"
+msgstr "Tạo link mới"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Save the settings to get the link."
+msgstr "Lưu cài đặt để lấy link."
+
+#. module: isd_invoice
+#: model:ir.actions.act_window,name:isd_invoice.action_hd30s_callback
+#: model:ir.ui.menu,name:isd_invoice.menu_hd30s_callback
+msgid "Hoadon30s Callbacks"
+msgstr "Callback Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__payload
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_form
+msgid "Data Received"
+msgstr "Dữ liệu nhận được"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__synced
+msgid "Status updated"
+msgstr "Đã cập nhật trạng thái"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__deleted
+msgid "Invoice deleted"
+msgstr "Đã xóa hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__not_found
+msgid "No matching invoice"
+msgstr "Không tìm thấy hóa đơn"
