@@ -6,19 +6,67 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 15:49+0000\n"
+"POT-Creation-Date: 2026-12-26 11:50+0000\n"
 "PO-Revision-Date: 2026-11-30 15:49+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: vi_VN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(before)s -> %(after)s"
+msgstr "%(before)s -> %(after)s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(checked)s checked, %(signed)s newly signed, %(deleted)s deleted, %(failed)s could not be checked."
+msgstr "Đã kiểm tra %(checked)s, mới ký %(signed)s, đã xóa %(deleted)s, không kiểm tra được %(failed)s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(name)s: could not check: %(why)s"
+msgstr "%(name)s: không kiểm tra được: %(why)s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(name)s: gone from Hoadon30s (%(why)s). %(done)s"
+msgstr "%(name)s: không còn trên Hoadon30s (%(why)s). %(done)s"
+
+#. module: isd_invoice
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__10
 msgid "10%"
 msgstr "10%"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"<span class=\"text-muted col\" invisible=\"hd30s_callback_url\">\n"
+"                                    Save the settings to get the link.\n"
+"                                </span>"
+msgstr ""
+"<span class=\"text-muted col\" invisible=\"hd30s_callback_url\">\n"
+"                                    Lưu cài đặt để lấy link.\n"
+"                                </span>"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_mail_to
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_mail_to
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Accountant Email"
+msgstr "Email kế toán"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_mail_template_ref
+msgid "Accountant Email Template"
+msgstr "Mẫu email gửi kế toán"
 
 #. module: isd_invoice
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_state__adjusted
@@ -30,6 +78,28 @@ msgstr "Bị điều chỉnh"
 #: model:ir.model.fields.selection,name:isd_invoice.selection__res_company__hd30s_payment_type__2
 msgid "Bank transfer"
 msgstr "Chuyển khoản"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__source__callback
+msgid "Callback"
+msgstr "Callback"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Callback Log"
+msgstr "Nhật ký callback"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_callback_url
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_callback_url
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Callback URL"
+msgstr "Link callback"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_search
+msgid "Callbacks"
+msgstr "Callback"
 
 #. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__date_cancel
@@ -78,6 +148,22 @@ msgid "Cash / bank transfer"
 msgstr "Tiền mặt / chuyển khoản"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_time
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Check At"
+msgstr "Giờ kiểm tra"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Check Log"
+msgstr "Nhật ký kiểm tra"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Check Now"
+msgstr "Kiểm tra ngay"
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Client ID"
 msgstr "Client ID"
@@ -86,6 +172,11 @@ msgstr "Client ID"
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Client Secret"
 msgstr "Client Secret"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_tz
+msgid "Clock of the daily check: the hour it runs, what \"yesterday\" and \"today\" mean for the invoices it reads, and the dates in the accountant email."
+msgstr "Múi giờ của việc kiểm tra hằng ngày: giờ chạy, \"hôm qua\" và \"hôm nay\" của hóa đơn được đọc, và ngày trong email gửi kế toán."
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
@@ -100,6 +191,11 @@ msgstr "Đã cấp mã"
 #. module: isd_invoice
 #: model:ir.model,name:isd_invoice.model_res_company
 msgid "Companies"
+msgstr "Công ty"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__company_id
+msgid "Company"
 msgstr "Công ty"
 
 #. module: isd_invoice
@@ -125,7 +221,15 @@ msgstr "Kết nối được, nhưng Hoadon30s chưa có ký hiệu hóa đơn n
 msgid ""
 "Connected. Serials on Hoadon30s:\n"
 "%s"
-msgstr "Kết nối thành công. Các ký hiệu trên Hoadon30s:\n%s"
+msgstr ""
+"Kết nối thành công. Các ký hiệu trên Hoadon30s:\n"
+"%s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Could not email the accountant: %s"
+msgstr "Không gửi được email cho kế toán: %s"
 
 #. module: isd_invoice
 #. odoo-python
@@ -134,11 +238,13 @@ msgid "Could not send to Hoadon30s: %s"
 msgstr "Không gửi được lên Hoadon30s: %s"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__create_uid
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__create_uid
 msgid "Created by"
 msgstr "Được tạo bởi"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__create_date
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__create_date
 msgid "Created on"
 msgstr "Được tạo vào"
@@ -147,6 +253,18 @@ msgstr "Được tạo vào"
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__cus_email
 msgid "Customer Email"
 msgstr "Email khách hàng"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_daily
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Daily Status Check"
+msgstr "Kiểm tra trạng thái hằng ngày"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__payload
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_form
+msgid "Data Received"
+msgstr "Dữ liệu nhận được"
 
 #. module: isd_invoice
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__4
@@ -177,6 +295,13 @@ msgid "Deleted on Hoadon30s (ID %s)."
 msgstr "Đã xóa trên Hoadon30s (ID %s)."
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Deleted on Hoadon30s. Odoo does not allow deleting this invoice, so it was cancelled."
+msgstr "Đã bị xóa trên Hoadon30s. Odoo không cho xóa hóa đơn này nên đã hủy nó."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__display_name
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -222,15 +347,64 @@ msgid "E-Invoice Serial"
 msgstr "Ký hiệu hóa đơn điện tử"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "E-invoice number: %s"
+msgstr "Số hóa đơn điện tử: %s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_mail_template
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Email Template"
+msgstr "Mẫu email"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_mail_auto
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_mail_auto
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Email the Accountant"
+msgstr "Gửi email cho kế toán"
+
+#. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__send_mail
 msgid "Email the Customer"
 msgstr "Gửi email cho khách"
 
 #. module: isd_invoice
 #. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Emailed the accountant (%s)."
+msgstr "Đã gửi email cho kế toán (%s)."
+
+#. module: isd_invoice
+#. odoo-python
 #: code:addons/isd_invoice/wizard/hd30s_cancel.py:0
 msgid "Enter the customer email to send the notice to."
 msgstr "Nhập email khách hàng để gửi thông báo."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__error
+msgid "Error"
+msgstr "Lỗi"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_search
+msgid "Errors"
+msgstr "Lỗi"
+
+#. module: isd_invoice
+#: model_terms:ir.actions.act_window,help:isd_invoice.action_hd30s_callback
+msgid ""
+"Every call Hoadon30s makes to the callback link, and every answer of the\n"
+"               status check (daily or Check Now), shows here with the data Hoadon30s sent."
+msgstr ""
+"<p class=\"o_view_nocontent_smiling_face\">Chưa có nhật ký nào</p>\n"
+"<p>Mọi lần Hoadon30s gọi vào link callback, và mọi câu trả lời của lần kiểm tra trạng thái (hằng ngày hoặc Kiểm tra ngay), đều hiện ở đây kèm dữ liệu Hoadon30s gửi.</p>"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__remote_addr
+msgid "From IP"
+msgstr "Từ IP"
 
 #. module: isd_invoice
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__auto
@@ -243,6 +417,16 @@ msgid "Hd30S Access Token"
 msgstr "Access token Hoadon30s"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_callback_token
+msgid "Hd30S Callback Token"
+msgstr "Mã bí mật link callback"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_marketing_installed
+msgid "Hd30S Marketing Installed"
+msgstr "Đã cài ISD Marketing Template"
+
+#. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_account_bank_statement_line__hd30s_show
 #: model:ir.model.fields,field_description:isd_invoice.field_account_move__hd30s_show
 msgid "Hd30S Show"
@@ -252,6 +436,12 @@ msgstr "Hiện Hoadon30s"
 #: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_token_expiry
 msgid "Hd30S Token Expiry"
 msgstr "Hạn token Hoadon30s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__headers
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_form
+msgid "Headers"
+msgstr "Headers"
 
 #. module: isd_invoice
 #. odoo-python
@@ -291,6 +481,13 @@ msgid "Hoadon30s ID"
 msgstr "ID Hoadon30s"
 
 #. module: isd_invoice
+#: model:ir.actions.act_window,name:isd_invoice.action_hd30s_callback
+#: model:ir.model,name:isd_invoice.model_isd_invoice_hd30s_callback
+#: model:ir.ui.menu,name:isd_invoice.menu_hd30s_callback
+msgid "Hoadon30s Log"
+msgstr "Nhật ký Hoadon30s"
+
+#. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_scope
 #: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_scope
 msgid "Hoadon30s Scope"
@@ -319,7 +516,9 @@ msgstr "Thuế suất Hoadon30s"
 msgid ""
 "Hoadon30s connection failed:\n"
 "%s"
-msgstr "Kết nối Hoadon30s thất bại:\n%s"
+msgstr ""
+"Kết nối Hoadon30s thất bại:\n"
+"%s"
 
 #. module: isd_invoice
 #. odoo-python
@@ -347,10 +546,20 @@ msgstr "Hoadon30s chỉ nhận hóa đơn bằng VND hoặc USD, không nhận %
 
 #. module: isd_invoice
 #. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Hoadon30s status check"
+msgstr "Kiểm tra trạng thái Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/hd30s_callback.py:0
+msgid "Hoadon30s status: %(before)s -> %(after)s"
+msgstr "Trạng thái Hoadon30s: %(before)s -> %(after)s"
+
+#. module: isd_invoice
+#. odoo-python
 #: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"Hoadon30s still shows this invoice as not signed. Check that remote signing "
-"is set up on Hoadon30s."
+msgid "Hoadon30s still shows this invoice as not signed. Check that remote signing is set up on Hoadon30s."
 msgstr "Hoadon30s vẫn báo hóa đơn này chưa ký. Kiểm tra xem đã cài ký số từ xa trên Hoadon30s chưa."
 
 #. module: isd_invoice
@@ -360,16 +569,66 @@ msgid "Hoadon30s: %s"
 msgstr "Hoadon30s: %s"
 
 #. module: isd_invoice
+#: model:ir.actions.server,name:isd_invoice.ir_cron_hd30s_check_status_ir_actions_server
+msgid "Hoadon30s: check invoice status"
+msgstr "Hoadon30s: kiểm tra trạng thái hóa đơn"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: e-invoice sent to the tax authority."
+msgstr "Hoadon30s: hóa đơn điện tử đã gửi cơ quan thuế."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: e-invoice signed."
+msgstr "Hoadon30s: hóa đơn điện tử đã ký số."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: the tax authority issued its code."
+msgstr "Hoadon30s: cơ quan thuế đã cấp mã."
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_time
+msgid "Hour of the day the check runs, on the clock of the time zone below."
+msgstr "Giờ chạy kiểm tra mỗi ngày, theo múi giờ bên dưới."
+
+#. module: isd_invoice
 #: model:ir.model.fields,help:isd_invoice.field_account_tax__hd30s_vat_code
-msgid ""
-"How this tax is written on a Hoadon30s invoice. \"From the tax rate\" sends "
-"0, 5, 8 or 10 when the percentage matches, otherwise \"Other rate\"."
+msgid "How this tax is written on a Hoadon30s invoice. \"From the tax rate\" sends 0, 5, 8 or 10 when the percentage matches, otherwise \"Other rate\"."
 msgstr "Thuế này ghi trên hóa đơn Hoadon30s thế nào. \"Theo % thuế\" gửi 0, 5, 8 hoặc 10 khi % khớp, ngược lại là \"Thuế suất khác\"."
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__id
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__id
 msgid "ID"
 msgstr "ID"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Install the module ISD Marketing Template to use this."
+msgstr "Cài module ISD Marketing Template để dùng tính năng này."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__move_id
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_search
+msgid "Invoice"
+msgstr "Hóa đơn"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s cancelled (Odoo does not allow deleting it)."
+msgstr "Đã hủy hóa đơn %s (Odoo không cho xóa)."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Invoice %s deleted."
+msgstr "Đã xóa hóa đơn %s."
 
 #. module: isd_invoice
 #. odoo-python
@@ -404,20 +663,25 @@ msgstr "Hóa đơn %s đã ký trên Hoadon30s."
 #. module: isd_invoice
 #. odoo-python
 #: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"Invoice %s is already signed on Hoadon30s. Cancel it on Hoadon30s first "
-"(button \"Cancel on Hoadon30s\"), or issue a replacing / adjusting invoice "
-"there."
+msgid "Invoice %s is already signed on Hoadon30s. Cancel it on Hoadon30s first (button \"Cancel on Hoadon30s\"), or issue a replacing / adjusting invoice there."
 msgstr "Hóa đơn %s đã ký trên Hoadon30s. Hãy hủy trên Hoadon30s trước (nút \"Hủy trên Hoadon30s\"), hoặc lập hóa đơn thay thế / điều chỉnh trên đó."
 
 #. module: isd_invoice
 #. odoo-python
 #: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"Invoice %s mixes several VAT rates, but the Hoadon30s serial is set up for "
-"one VAT rate. Use a \"several VAT rates\" serial (Settings > Invoicing > "
-"Hoadon30s) or split the invoice."
+msgid "Invoice %s mixes several VAT rates, but the Hoadon30s serial is set up for one VAT rate. Use a \"several VAT rates\" serial (Settings > Invoicing > Hoadon30s) or split the invoice."
 msgstr "Hóa đơn %s có nhiều mức thuế, nhưng ký hiệu Hoadon30s đang là loại một dòng thuế. Dùng ký hiệu \"nhiều dòng thuế\" (Cài đặt > Hóa đơn > Hoadon30s) hoặc tách hóa đơn."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/hd30s_callback.py:0
+msgid "Invoice %s was never sent to Hoadon30s."
+msgstr "Hóa đơn %s chưa từng gửi lên Hoadon30s."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__move_name
+msgid "Invoice Number"
+msgstr "Số hóa đơn"
 
 #. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_serial
@@ -425,6 +689,11 @@ msgstr "Hóa đơn %s có nhiều mức thuế, nhưng ký hiệu Hoadon30s đan
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Invoice Serial"
 msgstr "Ký hiệu hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__deleted
+msgid "Invoice deleted"
+msgstr "Đã xóa hóa đơn"
 
 #. module: isd_invoice
 #: model:ir.model,name:isd_invoice.model_account_move
@@ -437,19 +706,45 @@ msgid "Journal Item"
 msgstr "Hạng mục bút toán"
 
 #. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_isd_invoice_hd30s_callback__move_name
+msgid "Kept when the invoice itself is deleted"
+msgstr "Vẫn giữ khi hóa đơn đã bị xóa"
+
+#. module: isd_invoice
 #: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_serial
 #: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_serial
-msgid ""
-"Ký hiệu hóa đơn on Hoadon30s, e.g. 1C25TAA. Leave empty when only one VAT "
-"invoice template is active there."
+msgid "Ký hiệu hóa đơn on Hoadon30s, e.g. 1C25TAA. Leave empty when only one VAT invoice template is active there."
 msgstr "Ký hiệu hóa đơn trên Hoadon30s, ví dụ 1C25TAA. Để trống nếu bên đó chỉ kích hoạt một mẫu hóa đơn GTGT."
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Last Check"
+msgstr "Lần kiểm tra gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check_note
+msgid "Last Check Result"
+msgstr "Kết quả lần kiểm tra gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check
+msgid "Last Status Check"
+msgstr "Lần kiểm tra trạng thái gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check_note
+msgid "Last Status Check Result"
+msgstr "Kết quả kiểm tra trạng thái gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__write_uid
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__write_date
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
@@ -457,8 +752,7 @@ msgstr "Cập nhật lần cuối vào"
 #. module: isd_invoice
 #. odoo-python
 #: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"Line \"%s\" has several taxes; a Hoadon30s invoice line takes one VAT rate."
+msgid "Line \"%s\" has several taxes; a Hoadon30s invoice line takes one VAT rate."
 msgstr "Dòng \"%s\" có nhiều thuế; mỗi dòng hóa đơn Hoadon30s chỉ nhận một thuế suất."
 
 #. module: isd_invoice
@@ -474,9 +768,42 @@ msgid "Lookup Website"
 msgstr "Trang tra cứu"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Lookup code: %s"
+msgstr "Mã tra cứu: %s"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__method
+msgid "Method"
+msgstr "Phương thức"
+
+#. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__move_id
 msgid "Move"
 msgstr "Bút toán"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "New Link"
+msgstr "Tạo link mới"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "No change: %s"
+msgstr "Không đổi: %s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/hd30s_callback.py:0
+msgid "No invoice of %s matches this call."
+msgstr "Không có hóa đơn nào của %s khớp với lần gọi này."
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__not_found
+msgid "No matching invoice"
+msgstr "Không tìm thấy hóa đơn"
 
 #. module: isd_invoice
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_move__hd30s_payment_type__5
@@ -498,6 +825,32 @@ msgstr "Chưa gửi"
 #: model:ir.model.fields.selection,name:isd_invoice.selection__account_tax__hd30s_vat_code__-1
 msgid "Not subject to VAT (KCT)"
 msgstr "Không chịu thuế (KCT)"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: isd_invoice
+#: model_terms:ir.actions.act_window,help:isd_invoice.action_hd30s_callback
+msgid "Nothing logged yet"
+msgstr "Chưa có nhật ký nào"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Once a day, ask Hoadon30s about every invoice that is not final yet. Signed: its order moves to Invoiced. Deleted there (not signed yet): deleted here and its order cancelled."
+msgstr "Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong. Đã ký: đơn hàng chuyển sang Đã xuất hóa đơn. Bị xóa bên đó (chưa ký): xóa ở đây và hủy đơn hàng."
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_daily
+msgid "Once a day, ask Hoadon30s about every invoice that is not final yet: a signed one moves its order to Invoiced, a deleted one is deleted here and its order cancelled."
+msgstr "Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong: hóa đơn đã ký thì đơn hàng chuyển sang Đã xuất hóa đơn, hóa đơn bị xóa thì xóa ở đây và hủy đơn hàng."
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_mail_to
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_mail_to
+msgid "One or more addresses, separated by commas."
+msgstr "Một hoặc nhiều địa chỉ, cách nhau bằng dấu phẩy."
 
 #. module: isd_invoice
 #. odoo-python
@@ -523,14 +876,47 @@ msgid "Other rate"
 msgstr "Thuế suất khác"
 
 #. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_callback_url
+msgid "Paste this link into Hoadon30s so it tells Odoo when an invoice is signed or deleted."
+msgstr "Dán link này vào Hoadon30s để Hoadon30s báo cho Odoo khi hóa đơn được ký hoặc bị xóa."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"Paste this link into Hoadon30s. When an invoice is signed there, its order\n"
+"                                moves to Invoiced; when it is deleted there, it is deleted here and its order\n"
+"                                is cancelled."
+msgstr "Dán link này vào Hoadon30s. Khi hóa đơn được ký bên đó, đơn hàng chuyển sang Đã xuất hóa đơn; khi hóa đơn bị xóa bên đó, nó bị xóa ở đây và đơn hàng bị hủy."
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Payment Method"
 msgstr "Hình thức thanh toán"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/hd30s_callback.py:0
+msgid "Reading the status back failed: %s"
+msgstr "Đọc lại trạng thái thất bại: %s"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"Reads the invoices dated yesterday and today (on this clock) that are not\n"
+"                                final yet, 100 at a time. Final ones (code issued, cancelled...) are not asked again."
+msgstr "Đọc các hóa đơn ngày hôm qua và hôm nay (theo múi giờ này) chưa xong, mỗi lượt 100 cái. Hóa đơn đã xong (đã cấp mã, đã hủy...) không hỏi lại nữa."
+
+#. module: isd_invoice
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_cancel__reason
 msgid "Reason"
 msgstr "Lý do"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__received
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_form
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_list
+msgid "Received"
+msgstr "Nhận lúc"
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
@@ -548,14 +934,18 @@ msgid "Replaced"
 msgstr "Bị thay thế"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__result
+msgid "Result"
+msgstr "Kết quả"
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Scope"
 msgstr "Scope"
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid ""
-"Send customer invoices to Hoadon30s (PA Viet Nam) and sign them from Odoo"
+msgid "Send customer invoices to Hoadon30s (PA Viet Nam) and sign them from Odoo"
 msgstr "Gửi hóa đơn bán hàng lên Hoadon30s (PA Việt Nam) và ký ngay trong Odoo"
 
 #. module: isd_invoice
@@ -611,16 +1001,12 @@ msgstr "Ký luôn khi gửi"
 #. module: isd_invoice
 #: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_auto_sign
 #: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_auto_sign
-msgid ""
-"Sign right away when sending. Needs remote signing (HSM / ký số từ xa) set "
-"up on Hoadon30s."
+msgid "Sign right away when sending. Needs remote signing (HSM / ký số từ xa) set up on Hoadon30s."
 msgstr "Ký ngay khi gửi. Cần cài ký số từ xa (HSM) trên Hoadon30s."
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
-msgid ""
-"Sign this invoice on Hoadon30s and send it to the tax authority? A signed "
-"invoice can no longer be changed."
+msgid "Sign this invoice on Hoadon30s and send it to the tax authority? A signed invoice can no longer be changed."
 msgstr "Ký hóa đơn này trên Hoadon30s và gửi lên cơ quan thuế? Hóa đơn đã ký thì không sửa được nữa."
 
 #. module: isd_invoice
@@ -635,6 +1021,26 @@ msgid "Signed on Hoadon30s. %s"
 msgstr "Đã ký trên Hoadon30s. %s"
 
 #. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__source
+msgid "Source"
+msgstr "Nguồn"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_search
+msgid "Status Checks"
+msgstr "Kiểm tra trạng thái"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__source__check
+msgid "Status check"
+msgstr "Kiểm tra trạng thái"
+
+#. module: isd_invoice
+#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__synced
+msgid "Status updated"
+msgstr "Đã cập nhật trạng thái"
+
+#. module: isd_invoice
 #: model:ir.model,name:isd_invoice.model_account_tax
 msgid "Tax"
 msgstr "Thuế"
@@ -646,6 +1052,12 @@ msgid "Tax Authority Code"
 msgstr "Mã CQT"
 
 #. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Tax authority code: %s"
+msgstr "Mã cơ quan thuế: %s"
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
 msgid "Test Connection"
 msgstr "Kiểm tra kết nối"
@@ -653,30 +1065,36 @@ msgstr "Kiểm tra kết nối"
 #. module: isd_invoice
 #. odoo-python
 #: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"The Tax ID of customer %(name)s is \"%(vat)s\", which is not a Vietnamese "
-"tax ID. It needs 10 digits, or 13 for a branch (e.g. 0312345678 or "
-"0312345678-001). Fix it on the customer, or clear it when the customer has "
-"none."
-msgstr ""
-"Mã số thuế (Tax ID) của khách %(name)s là \"%(vat)s\", không phải MST Việt "
-"Nam. MST cần 10 số, hoặc 13 số với chi nhánh (ví dụ 0312345678 hoặc "
-"0312345678-001). Sửa lại trên khách hàng, hoặc để trống nếu khách không có MST."
+msgid "The Tax ID of customer %(name)s is \"%(vat)s\", which is not a Vietnamese tax ID. It needs 10 digits, or 13 for a branch (e.g. 0312345678 or 0312345678-001). Fix it on the customer, or clear it when the customer has none."
+msgstr "Mã số thuế (Tax ID) của khách %(name)s là \"%(vat)s\", không phải MST Việt Nam. MST cần 10 số, hoặc 13 số với chi nhánh (ví dụ 0312345678 hoặc 0312345678-001). Sửa lại trên khách hàng, hoặc để trống nếu khách không có MST."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "The current link stops working. Paste the new one into Hoadon30s. Go on?"
+msgstr "Link hiện tại sẽ ngừng hoạt động. Dán link mới vào Hoadon30s. Tiếp tục?"
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.hd30s_cancel_view_form
-msgid ""
-"The invoice is cancelled on Hoadon30s and reported to the tax authority. "
-"This cannot be undone."
+msgid "The invoice is cancelled on Hoadon30s and reported to the tax authority. This cannot be undone."
 msgstr "Hóa đơn sẽ bị hủy trên Hoadon30s và báo lên cơ quan thuế. Không hoàn tác được."
 
 #. module: isd_invoice
 #: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_multi_vat
 #: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_multi_vat
-msgid ""
-"Tick when the serial above is a \"nhiều dòng thuế\" template, so one invoice"
-" may mix lines at 0%, 5%, 8% and 10%."
+msgid "Tick when the serial above is a \"nhiều dòng thuế\" template, so one invoice may mix lines at 0%, 5%, 8% and 10%."
 msgstr "Tick khi ký hiệu ở trên là mẫu \"nhiều dòng thuế\", để một hóa đơn có thể có dòng 0%, 5%, 8% và 10%."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_tz
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Time Zone"
+msgstr "Múi giờ"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Turn on Hoadon30s and save the settings first."
+msgstr "Bật Hoadon30s và lưu cài đặt trước đã."
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
@@ -695,9 +1113,37 @@ msgid "Updated on Hoadon30s."
 msgstr "Đã cập nhật lên Hoadon30s."
 
 #. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"Values for the template, written between double braces in it:<br/>\n"
+"                                invoice_number, invoice_date, invoice_due_date, invoice_origin, invoice_url,\n"
+"                                customer_name, customer_contact, customer_vat, customer_email, customer_phone,\n"
+"                                customer_address, amount_untaxed, amount_tax, amount_total, amount_total_raw,\n"
+"                                currency, e_invoice_id, e_invoice_status, e_invoice_serial, e_invoice_no,\n"
+"                                e_invoice_number, e_invoice_date, tax_authority_code, lookup_code,\n"
+"                                lookup_website, view_url, pdf_url, sent_at, company_name, company_vat.\n"
+"                                Also company.name, company.email, recipient.email."
+msgstr ""
+"Các biến dùng trong mẫu, viết giữa hai cặp ngoặc nhọn:<br/>\n"
+"                                invoice_number, invoice_date, invoice_due_date, invoice_origin, invoice_url,\n"
+"                                customer_name, customer_contact, customer_vat, customer_email, customer_phone,\n"
+"                                customer_address, amount_untaxed, amount_tax, amount_total, amount_total_raw,\n"
+"                                currency, e_invoice_id, e_invoice_status, e_invoice_serial, e_invoice_no,\n"
+"                                e_invoice_number, e_invoice_date, tax_authority_code, lookup_code,\n"
+"                                lookup_website, view_url, pdf_url, sent_at, company_name, company_vat.\n"
+"                                Thêm company.name, company.email, recipient.email."
+
+#. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.view_move_form_hd30s
 msgid "View Invoice"
 msgstr "Xem hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_company__hd30s_mail_auto
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_mail_auto
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "When an invoice is created on Hoadon30s (Send to Hoadon30s, or sent on confirm), email it to the accountant with a marketing template."
+msgstr "Khi hóa đơn được tạo trên Hoadon30s (bấm Gửi lên Hoadon30s, hoặc tự gửi khi xác nhận), gửi email cho kế toán bằng mẫu marketing."
 
 #. module: isd_invoice
 #: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
@@ -709,6 +1155,11 @@ msgstr "ví dụ 1C25TAA"
 #: code:addons/isd_invoice/models/res_config_settings.py:0
 msgid "in use"
 msgstr "đang dùng"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "ketoan@company.vn, boss@company.vn"
+msgstr "ketoan@congty.vn, sep@congty.vn"
 
 #. module: isd_invoice
 #. odoo-python
@@ -733,161 +1184,3 @@ msgstr "nhiều dòng thuế"
 #: code:addons/isd_invoice/models/account_move.py:0
 msgid "signing failed"
 msgstr "ký thất bại"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_callback_url
-#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_callback_url
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Callback URL"
-msgstr "Link callback"
-
-#. module: isd_invoice
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Callback Log"
-msgstr "Nhật ký callback"
-
-#. module: isd_invoice
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "New Link"
-msgstr "Tạo link mới"
-
-#. module: isd_invoice
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Save the settings to get the link."
-msgstr "Lưu cài đặt để lấy link."
-
-#. module: isd_invoice
-#: model:ir.actions.act_window,name:isd_invoice.action_hd30s_callback
-#: model:ir.ui.menu,name:isd_invoice.menu_hd30s_callback
-msgid "Hoadon30s Callbacks"
-msgstr "Callback Hoadon30s"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__payload
-#: model_terms:ir.ui.view,arch_db:isd_invoice.view_hd30s_callback_form
-msgid "Data Received"
-msgstr "Dữ liệu nhận được"
-
-#. module: isd_invoice
-#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__synced
-msgid "Status updated"
-msgstr "Đã cập nhật trạng thái"
-
-#. module: isd_invoice
-#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__deleted
-msgid "Invoice deleted"
-msgstr "Đã xóa hóa đơn"
-
-#. module: isd_invoice
-#: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__not_found
-msgid "No matching invoice"
-msgstr "Không tìm thấy hóa đơn"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_daily
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Daily Status Check"
-msgstr "Kiểm tra trạng thái hằng ngày"
-
-#. module: isd_invoice
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid ""
-"Once a day, ask Hoadon30s about every invoice that is not final yet. Signed:"
-" its order moves to Invoiced. Deleted there (not signed yet): deleted here "
-"and its order cancelled."
-msgstr ""
-"Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong. Đã ký: đơn hàng "
-"chuyển sang Đã xuất hóa đơn. Bị xóa bên đó (chưa ký): xóa ở đây và hủy đơn "
-"hàng."
-
-#. module: isd_invoice
-#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_daily
-msgid ""
-"Once a day, ask Hoadon30s about every invoice that is not final yet: a "
-"signed one moves its order to Invoiced, a deleted one is deleted here and "
-"its order cancelled."
-msgstr ""
-"Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong: hóa đơn đã ký thì "
-"đơn hàng chuyển sang Đã xuất hóa đơn, hóa đơn bị xóa thì xóa ở đây và hủy "
-"đơn hàng."
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_time
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Check At"
-msgstr "Giờ kiểm tra"
-
-#. module: isd_invoice
-#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_time
-msgid ""
-"Hour of the day the check runs, in your time zone (Viet Nam time if you have"
-" none)."
-msgstr ""
-"Giờ chạy kiểm tra mỗi ngày, theo múi giờ của bạn (giờ Việt Nam nếu chưa "
-"đặt)."
-
-#. module: isd_invoice
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Check Now"
-msgstr "Kiểm tra ngay"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check
-#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
-msgid "Last Check"
-msgstr "Lần kiểm tra gần nhất"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check_note
-msgid "Last Check Result"
-msgstr "Kết quả lần kiểm tra gần nhất"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check
-msgid "Last Status Check"
-msgstr "Lần kiểm tra trạng thái gần nhất"
-
-#. module: isd_invoice
-#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check_note
-msgid "Last Status Check Result"
-msgstr "Kết quả kiểm tra trạng thái gần nhất"
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/res_config_settings.py:0
-msgid "Hoadon30s status check"
-msgstr "Kiểm tra trạng thái Hoadon30s"
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/res_config_settings.py:0
-msgid "Turn on Hoadon30s and save the settings first."
-msgstr "Bật Hoadon30s và lưu cài đặt trước đã."
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/account_move.py:0
-msgid ""
-"%(checked)s checked, %(signed)s newly signed, %(deleted)s deleted, "
-"%(failed)s could not be checked."
-msgstr ""
-"Đã kiểm tra %(checked)s, mới ký %(signed)s, đã xóa %(deleted)s, không kiểm "
-"tra được %(failed)s."
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/account_move.py:0
-msgid "%(name)s: gone from Hoadon30s (%(why)s). %(done)s"
-msgstr "%(name)s: không còn trên Hoadon30s (%(why)s). %(done)s"
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/account_move.py:0
-msgid "%(name)s: could not check: %(why)s"
-msgstr "%(name)s: không kiểm tra được: %(why)s"
-
-#. module: isd_invoice
-#. odoo-python
-#: code:addons/isd_invoice/models/account_move.py:0
-msgid "%(name)s: %(before)s -> %(after)s"
-msgstr "%(name)s: %(before)s -> %(after)s"

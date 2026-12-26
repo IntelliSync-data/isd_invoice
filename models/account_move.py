@@ -1,15 +1,24 @@
 # -*- coding: utf-8 -*-
 import logging
 import re
+import threading
+from datetime import datetime, timedelta
+
+import pytz
+
+from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_is_zero, float_round
+from odoo.modules import module as odoo_module
+from odoo.tools import float_is_zero, float_round, format_amount
+from odoo.tools.translate import LazyTranslate
 
 from ..services.hoadon30s import INVOICE_STATUS, Hoadon30sError
 from .res_company import PAYMENT_TYPES
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 HD30S_STATES = [
     ('none', 'Not sent'),
@@ -27,6 +36,18 @@ HD30S_EDITABLE = ('none', 'created', 'cancelled')
 # signed on Hoadon30s, whatever the tax authority says next
 HD30S_SIGNED = ('signed', 'sent', 'issued')
 SUPPORTED_CURRENCIES = ('VND', 'USD')
+VN_TZ = 'Asia/Ho_Chi_Minh'
+# the status check reads invoices dated yesterday and today, this many at a time
+HD30S_CHECK_BATCH = 100
+HD30S_CHECK_DAYS = 1
+# check answers older than this are removed from the Hoadon30s Log
+HD30S_LOG_KEEP_DAYS = 30
+# what the invoice chatter says when Hoadon30s moves an invoice on
+HD30S_STATE_MESSAGES = {
+    'signed': _lt('Hoadon30s: e-invoice signed.'),
+    'sent': _lt('Hoadon30s: e-invoice sent to the tax authority.'),
+    'issued': _lt('Hoadon30s: the tax authority issued its code.'),
+}
 # states the status check asks Hoadon30s about: they can still move on
 HD30S_TO_CHECK = ('created', 'signed', 'sent')
 # words in a Hoadon30s error that mean "this invoice is not there any more"
@@ -259,7 +280,115 @@ class AccountMove(models.Model):
         if sign and self.hd30s_state == 'created' and not self.hd30s_error:
             self.hd30s_error = _('Hoadon30s still shows this invoice as not signed. '
                                  'Check that remote signing is set up on Hoadon30s.')
+        if not update:
+            self._hd30s_send_accountant_mail()
         return res
+
+    # ------------------------------------------------------- accountant mail
+    def _hd30s_mail_template(self):
+        """The marketing template chosen in Settings, if isd_marketing_template is there."""
+        self.ensure_one()
+        company = self.company_id.sudo()
+        if 'marketing.template' not in self.env or not company.hd30s_mail_template_ref:
+            return None
+        template = self.env['marketing.template'].sudo().browse(company.hd30s_mail_template_ref).exists()
+        return template or None
+
+    def _hd30s_mail_links(self):
+        """Links to the e-invoice on Hoadon30s (view, PDF); empty when it gives none."""
+        self.ensure_one()
+        try:
+            view = self._hd30s_open('view')['url']
+            return view, view[:-len('view')] + 'pdf-download'
+        except Exception as e:
+            _logger.info('isd_invoice: no Hoadon30s link for %s yet (%s)', self.name, e)
+            return '', ''
+
+    def _hd30s_mail_variables(self):
+        """Values given to the marketing template, all plain text: use them as
+        {{ invoice_number }}, {{ customer_name }}, ... (company.name and
+        recipient.email are added by isd_marketing_template)."""
+        self.ensure_one()
+        tz_name = self.env['ir.config_parameter'].sudo().get_param('isd_invoice.hd30s_check_tz') or VN_TZ
+        currency = self.currency_id
+        partner = self.partner_id
+        commercial = partner.commercial_partner_id
+        state_names = dict(HD30S_STATES)
+        view_url, pdf_url = self._hd30s_mail_links()
+        base = (self.env['ir.config_parameter'].sudo().get_param('web.base.url') or '').rstrip('/')
+
+        def day(value):
+            return value.strftime('%d/%m/%Y') if value else ''
+
+        def money(value):
+            return format_amount(self.env, value, currency)
+
+        sent_at = fields.Datetime.now()
+        try:
+            sent_at = pytz.utc.localize(sent_at).astimezone(pytz.timezone(tz_name))
+        except pytz.UnknownTimeZoneError:
+            pass
+        e_number = self.hd30s_number or ''
+        return {
+            'invoice_number': self.name or '',
+            'invoice_date': day(self.invoice_date),
+            'invoice_due_date': day(self.invoice_date_due),
+            'invoice_origin': self.invoice_origin or '',
+            'invoice_url': '%s/odoo/action-account.action_move_out_invoice_type/%s' % (base, self.id),
+            'customer_name': commercial.name or partner.name or '',
+            'customer_contact': partner.name or '',
+            'customer_vat': commercial.vat or '',
+            'customer_email': partner.email or commercial.email or '',
+            'customer_phone': partner.phone or commercial.phone or '',
+            'customer_address': ', '.join(filter(None, [commercial.street, commercial.street2, commercial.city,
+                                                        commercial.state_id.name, commercial.country_id.name])),
+            'amount_untaxed': money(self.amount_untaxed),
+            'amount_tax': money(self.amount_tax),
+            'amount_total': money(self.amount_total),
+            'amount_total_raw': str(self.amount_total),
+            'currency': currency.name or '',
+            'e_invoice_id': self.hd30s_id_attr or '',
+            'e_invoice_status': state_names.get(self.hd30s_state, '') or '',
+            'e_invoice_serial': self.hd30s_serial or '',
+            'e_invoice_no': e_number,
+            'e_invoice_number': '%s-%s' % (self.hd30s_serial, e_number) if self.hd30s_serial and e_number
+                                else e_number,
+            'e_invoice_date': day(self.hd30s_release_date),
+            'tax_authority_code': self.hd30s_code_cqt or '',
+            'lookup_code': self.hd30s_lookup_code or '',
+            'lookup_website': self.hd30s_lookup_url or '',
+            'view_url': view_url,
+            'pdf_url': pdf_url,
+            'sent_at': sent_at.strftime('%d/%m/%Y %H:%M'),
+            'company_name': self.company_id.name or '',
+            'company_vat': self.company_id.vat or '',
+        }
+
+    def _hd30s_send_accountant_mail(self):
+        """Email the accountant that this invoice is now on Hoadon30s.
+        Never stops the sending: a problem is only noted on the invoice."""
+        self.ensure_one()
+        company = self.company_id.sudo()
+        if not company.hd30s_mail_auto:
+            return False
+        emails = [e.strip() for e in (company.hd30s_mail_to or '').replace(';', ',').split(',') if e.strip()]
+        template = self._hd30s_mail_template()
+        if not emails or not template:
+            _logger.warning('isd_invoice: accountant email for %s skipped: %s', self.name,
+                            'no address' if not emails else 'no template (is isd_marketing_template installed?)')
+            return False
+        try:
+            variables = self._hd30s_mail_variables()
+            for email in emails:
+                template.with_context(render_tz=self.env['ir.config_parameter'].sudo().get_param(
+                    'isd_invoice.hd30s_check_tz') or VN_TZ).send_email_via_api(email, variables)
+        except Exception as e:
+            _logger.exception('isd_invoice: accountant email for %s failed', self.name)
+            self.message_post(body=_('Could not email the accountant: %s', e))
+            return False
+        _logger.info('isd_invoice: accountant email for %s sent to %s', self.name, ', '.join(emails))
+        self.message_post(body=_('Emailed the accountant (%s).', ', '.join(emails)))
+        return True
 
     def _hd30s_sync(self):
         self.ensure_one()
@@ -283,8 +412,25 @@ class AccountMove(models.Model):
             vals['hd30s_release_date'] = str(data['date_release'])[:10]
         if vals.get('hd30s_state') in ('signed', 'sent', 'issued'):
             vals['hd30s_error'] = False
+        before = self.hd30s_state
         self.write(vals)
+        if self.hd30s_state != before and self.hd30s_state in HD30S_STATE_MESSAGES:
+            self._hd30s_post_state_message()
         return res
+
+    def _hd30s_post_state_message(self):
+        """Say in the chatter what Hoadon30s now shows: signed, sent to the tax
+        authority or code issued, with the e-invoice number and code."""
+        self.ensure_one()
+        lines = [str(HD30S_STATE_MESSAGES[self.hd30s_state])]
+        if self.hd30s_number:
+            lines.append(_('E-invoice number: %s', '%s-%s' % (self.hd30s_serial, self.hd30s_number)
+                           if self.hd30s_serial else self.hd30s_number))
+        if self.hd30s_code_cqt:
+            lines.append(_('Tax authority code: %s', self.hd30s_code_cqt))
+        if self.hd30s_lookup_code:
+            lines.append(_('Lookup code: %s', self.hd30s_lookup_code))
+        self.message_post(body=Markup('<br/>').join(lines))
 
     # ---------------------------------------------------------- status check
     @api.model
@@ -295,67 +441,66 @@ class AccountMove(models.Model):
         return any(word in text for word in HD30S_GONE_WORDS)
 
     @api.model
-    def _hd30s_to_check(self, companies):
-        return self.search([
-            ('company_id', 'in', companies.ids),
+    def _hd30s_today(self):
+        """Today on the clock of the check (Viet Nam unless set otherwise)."""
+        tz_name = self.env['ir.config_parameter'].sudo().get_param('isd_invoice.hd30s_check_tz') or VN_TZ
+        try:
+            tz = pytz.timezone(tz_name)
+        except pytz.UnknownTimeZoneError:
+            tz = pytz.timezone(VN_TZ)
+        return datetime.now(pytz.utc).astimezone(tz).date()
+
+    @api.model
+    def _hd30s_check_domain(self, company):
+        """Invoices of yesterday and today that may still move on Hoadon30s.
+        Older ones are left alone (an e-invoice left that long is not valid any
+        more) and final ones (code issued, cancelled...) are never asked again."""
+        since = self._hd30s_today() - timedelta(days=HD30S_CHECK_DAYS)
+        return [
+            ('company_id', '=', company.id),
             ('move_type', '=', 'out_invoice'),
             ('hd30s_id_attr', '!=', False),
             ('hd30s_state', 'in', HD30S_TO_CHECK),
-        ], order='id')
+            ('invoice_date', '>=', since),
+        ]
 
     @api.model
-    def _hd30s_check_status(self, companies=None):
-        """Ask Hoadon30s for the status of every invoice that may still change.
+    def _hd30s_check_status(self, companies=None, trigger='Daily check', commit=False):
+        """Ask Hoadon30s for the status of the invoices of yesterday and today
+        that may still change, HD30S_CHECK_BATCH at a time until none is left.
         Signed there: the invoice is updated (and its order moves to Invoiced).
         Deleted there (only possible while not signed): deleted here, order cancelled.
         Anything else that goes wrong is logged and tried again next time.
+        Each answer of Hoadon30s is kept in the Hoadon30s Log.
+        commit: save after each batch (the daily job), so a long run keeps its work.
         Keeps the result on each company; returns {'note': text, 'failed': count}."""
         if companies is None:
             companies = self.env['res.company'].sudo().search([('hd30s_enabled', '=', True)])
         companies = companies.filtered('hd30s_enabled')
+        # never inside tests: their cursor cannot be committed
+        commit = commit and not (getattr(threading.current_thread(), 'testing', False)
+                                 or odoo_module.current_test)
+        Log = self.env['isd.invoice.hd30s.callback']
+        state_names = dict(HD30S_STATES)
         notes, failed = [], 0
         for company in companies:
-            moves = self.sudo().with_company(company)._hd30s_to_check(company)
+            Moves = self.sudo().with_company(company)
+            domain = Moves._hd30s_check_domain(company)
             counts = {'checked': 0, 'signed': 0, 'deleted': 0, 'failed': 0}
             lines = []
-            _logger.info('isd_invoice: status check for %s, %s invoice(s)', company.name, len(moves))
-            for move in moves:
-                name, before = move.name, move.hd30s_state
-                counts['checked'] += 1
-                try:
-                    with self.env.cr.savepoint():
-                        move._hd30s_sync()
-                except (UserError, Hoadon30sError) as e:
-                    message = str(e)
-                    if before == 'created' and self._hd30s_says_gone(message):
-                        try:
-                            with self.env.cr.savepoint():
-                                done = move._hd30s_remote_deleted()
-                            counts['deleted'] += 1
-                            lines.append(_('%(name)s: gone from Hoadon30s (%(why)s). %(done)s',
-                                           name=name, why=message, done=done))
-                            _logger.info('isd_invoice: %s gone from Hoadon30s (%s): %s', name, message, done)
-                            continue
-                        except Exception as e2:
-                            message = '%s / %s' % (message, e2)
-                    counts['failed'] += 1
-                    lines.append(_('%(name)s: could not check: %(why)s', name=name, why=message))
-                    _logger.warning('isd_invoice: status check of %s failed: %s', name, message)
-                    move.hd30s_error = message
-                    continue
-                except Exception as e:
-                    counts['failed'] += 1
-                    lines.append(_('%(name)s: could not check: %(why)s', name=name, why=e))
-                    _logger.exception('isd_invoice: status check of %s failed', name)
-                    continue
-                after = move.hd30s_state
-                if after != before:
-                    state_names = dict(HD30S_STATES)
-                    lines.append(_('%(name)s: %(before)s -> %(after)s', name=name,
-                                   before=state_names.get(before), after=state_names.get(after)))
-                    _logger.info('isd_invoice: %s %s -> %s', name, before, after)
-                    if after in HD30S_SIGNED and before not in HD30S_SIGNED:
-                        counts['signed'] += 1
+            last_id = 0
+            _logger.info('isd_invoice: status check for %s (%s), %s invoice(s)', company.name, trigger,
+                         Moves.search_count(domain))
+            while True:
+                batch = Moves.search(domain + [('id', '>', last_id)], order='id', limit=HD30S_CHECK_BATCH)
+                if not batch:
+                    break
+                last_id = batch[-1].id
+                for move in batch:
+                    self._hd30s_check_one(move, company, trigger, counts, lines, Log, state_names)
+                _logger.info('isd_invoice: status check for %s: batch of %s done', company.name, len(batch))
+                if commit:
+                    self.env.cr.commit()
             summary = _('%(checked)s checked, %(signed)s newly signed, %(deleted)s deleted, '
                         '%(failed)s could not be checked.', **counts)
             note = '\n'.join([summary] + lines)
@@ -367,8 +512,50 @@ class AccountMove(models.Model):
         return {'note': '\n\n'.join(notes), 'failed': failed}
 
     @api.model
+    def _hd30s_check_one(self, move, company, trigger, counts, lines, Log, state_names):
+        name, before = move.name, move.hd30s_state
+        counts['checked'] += 1
+        try:
+            with self.env.cr.savepoint():
+                answer = move._hd30s_sync()
+        except (UserError, Hoadon30sError) as e:
+            message = str(e)
+            if before == 'created' and self._hd30s_says_gone(message):
+                try:
+                    with self.env.cr.savepoint():
+                        done = move._hd30s_remote_deleted()
+                    counts['deleted'] += 1
+                    lines.append(_('%(name)s: gone from Hoadon30s (%(why)s). %(done)s',
+                                   name=name, why=message, done=done))
+                    Log._log_check(company, trigger, name, message, 'deleted', done)
+                    return
+                except Exception as e2:
+                    message = '%s / %s' % (message, e2)
+            counts['failed'] += 1
+            lines.append(_('%(name)s: could not check: %(why)s', name=name, why=message))
+            _logger.warning('isd_invoice: status check of %s failed: %s', name, message)
+            move.hd30s_error = message
+            Log._log_check(company, trigger, name, message, 'error', message, move)
+            return
+        except Exception as e:
+            counts['failed'] += 1
+            lines.append(_('%(name)s: could not check: %(why)s', name=name, why=e))
+            _logger.exception('isd_invoice: status check of %s failed', name)
+            Log._log_check(company, trigger, name, str(e), 'error', str(e), move)
+            return
+        after = move.hd30s_state
+        change = _('%(before)s -> %(after)s', before=state_names.get(before), after=state_names.get(after))
+        if after != before:
+            lines.append('%s: %s' % (name, change))
+            if after in HD30S_SIGNED and before not in HD30S_SIGNED:
+                counts['signed'] += 1
+        Log._log_check(company, trigger, name, answer, 'synced',
+                       change if after != before else _('No change: %s', state_names.get(after)), move)
+
+    @api.model
     def _cron_hd30s_check_status(self):
-        self._hd30s_check_status()
+        self._hd30s_check_status(commit=True)
+        self.env['isd.invoice.hd30s.callback']._gc_check_logs(HD30S_LOG_KEEP_DAYS)
 
     def _hd30s_open(self, suffix):
         self.ensure_one()

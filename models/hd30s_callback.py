@@ -37,17 +37,22 @@ def _flatten(data, out=None):
 
 
 class Hd30sCallback(models.Model):
-    """Every call Hoadon30s makes to the callback link, kept as received.
+    """Hoadon30s log: every call Hoadon30s makes to the callback link, kept as
+    received, and every answer of a status check (daily job or Check Now).
 
     The callback is not in the Hoadon30s API document, so the raw data is kept
     here to see what it sends, and the invoice status is always read back from
     the API (sync-data) instead of trusting the call.
     """
     _name = 'isd.invoice.hd30s.callback'
-    _description = 'Hoadon30s Callback'
+    _description = 'Hoadon30s Log'
     _order = 'id desc'
     _rec_name = 'id'
 
+    source = fields.Selection([
+        ('callback', 'Callback'),
+        ('check', 'Status check'),
+    ], default='callback', readonly=True, required=True)
     company_id = fields.Many2one('res.company', readonly=True)
     method = fields.Char(readonly=True)
     remote_addr = fields.Char(string='From IP', readonly=True)
@@ -64,6 +69,35 @@ class Hd30sCallback(models.Model):
         ('error', 'Error'),
     ], readonly=True, default='received')
     note = fields.Text(readonly=True)
+
+    @api.model
+    def _log_check(self, company, trigger, move_name, answer, result, note, move=None):
+        """Keep what Hoadon30s answered about one invoice during a status check."""
+        if not isinstance(answer, str):
+            answer = json.dumps(answer, ensure_ascii=False, indent=1, default=str)
+        log = self.sudo().create({
+            'source': 'check',
+            'company_id': company.id,
+            'method': trigger,
+            'move_id': move.id if move and move.exists() else False,
+            'move_name': move_name,
+            'payload': answer,
+            'result': result,
+            'note': note,
+        })
+        _logger.info('isd_invoice: Hoadon30s check #%s %s -> %s (%s): %s',
+                     log.id, move_name, result, note, answer[:2000])
+        return log
+
+    @api.model
+    def _gc_check_logs(self, days):
+        """Drop status-check lines older than `days`; callbacks are kept."""
+        limit = fields.Datetime.subtract(fields.Datetime.now(), days=days)
+        old = self.sudo().search([('source', '=', 'check'), ('create_date', '<', limit)])
+        if old:
+            _logger.info('isd_invoice: removing %s Hoadon30s check log line(s) older than %s days',
+                         len(old), days)
+            old.unlink()
 
     # ------------------------------------------------------------ handling
     @api.model
