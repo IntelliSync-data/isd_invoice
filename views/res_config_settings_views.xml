@@ -74,6 +74,27 @@
                             </div>
                         </div>
                     </setting>
+                    <setting id="hd30s_check_daily" string="Daily Status Check" invisible="not hd30s_enabled"
+                             help="Once a day, ask Hoadon30s about every invoice that is not final yet. Signed: its order moves to Invoiced. Deleted there (not signed yet): deleted here and its order cancelled.">
+                        <field name="hd30s_check_daily"/>
+                        <div class="content-group mt16">
+                            <div class="row" invisible="not hd30s_check_daily">
+                                <label for="hd30s_check_time" string="Check At" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_check_time" widget="float_time" class="oe_inline"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="action_hd30s_check_now" type="object"
+                                        string="Check Now" icon="fa-refresh" class="btn-link"/>
+                            </div>
+                            <div class="row mt8" invisible="not hd30s_last_check">
+                                <label for="hd30s_last_check" string="Last Check" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_last_check"/>
+                            </div>
+                            <div invisible="not hd30s_last_check_note">
+                                <field name="hd30s_last_check_note" class="text-muted small"/>
+                            </div>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

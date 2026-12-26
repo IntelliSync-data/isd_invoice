@@ -27,6 +27,11 @@ HD30S_EDITABLE = ('none', 'created', 'cancelled')
 # signed on Hoadon30s, whatever the tax authority says next
 HD30S_SIGNED = ('signed', 'sent', 'issued')
 SUPPORTED_CURRENCIES = ('VND', 'USD')
+# states the status check asks Hoadon30s about: they can still move on
+HD30S_TO_CHECK = ('created', 'signed', 'sent')
+# words in a Hoadon30s error that mean "this invoice is not there any more"
+HD30S_GONE_WORDS = ('không tồn tại', 'khong ton tai', 'không tìm thấy', 'khong tim thay',
+                    'đã bị xóa', 'đã bị xoá', 'da bi xoa', 'does not exist', 'not exist')
 
 
 def _num(value, digits):
@@ -280,6 +285,90 @@ class AccountMove(models.Model):
             vals['hd30s_error'] = False
         self.write(vals)
         return res
+
+    # ---------------------------------------------------------- status check
+    @api.model
+    def _hd30s_says_gone(self, message):
+        """Does this Hoadon30s error say the invoice no longer exists there?
+        Only clear words count: a network or login problem must never delete anything."""
+        text = (message or '').lower()
+        return any(word in text for word in HD30S_GONE_WORDS)
+
+    @api.model
+    def _hd30s_to_check(self, companies):
+        return self.search([
+            ('company_id', 'in', companies.ids),
+            ('move_type', '=', 'out_invoice'),
+            ('hd30s_id_attr', '!=', False),
+            ('hd30s_state', 'in', HD30S_TO_CHECK),
+        ], order='id')
+
+    @api.model
+    def _hd30s_check_status(self, companies=None):
+        """Ask Hoadon30s for the status of every invoice that may still change.
+        Signed there: the invoice is updated (and its order moves to Invoiced).
+        Deleted there (only possible while not signed): deleted here, order cancelled.
+        Anything else that goes wrong is logged and tried again next time.
+        Keeps the result on each company; returns {'note': text, 'failed': count}."""
+        if companies is None:
+            companies = self.env['res.company'].sudo().search([('hd30s_enabled', '=', True)])
+        companies = companies.filtered('hd30s_enabled')
+        notes, failed = [], 0
+        for company in companies:
+            moves = self.sudo().with_company(company)._hd30s_to_check(company)
+            counts = {'checked': 0, 'signed': 0, 'deleted': 0, 'failed': 0}
+            lines = []
+            _logger.info('isd_invoice: status check for %s, %s invoice(s)', company.name, len(moves))
+            for move in moves:
+                name, before = move.name, move.hd30s_state
+                counts['checked'] += 1
+                try:
+                    with self.env.cr.savepoint():
+                        move._hd30s_sync()
+                except (UserError, Hoadon30sError) as e:
+                    message = str(e)
+                    if before == 'created' and self._hd30s_says_gone(message):
+                        try:
+                            with self.env.cr.savepoint():
+                                done = move._hd30s_remote_deleted()
+                            counts['deleted'] += 1
+                            lines.append(_('%(name)s: gone from Hoadon30s (%(why)s). %(done)s',
+                                           name=name, why=message, done=done))
+                            _logger.info('isd_invoice: %s gone from Hoadon30s (%s): %s', name, message, done)
+                            continue
+                        except Exception as e2:
+                            message = '%s / %s' % (message, e2)
+                    counts['failed'] += 1
+                    lines.append(_('%(name)s: could not check: %(why)s', name=name, why=message))
+                    _logger.warning('isd_invoice: status check of %s failed: %s', name, message)
+                    move.hd30s_error = message
+                    continue
+                except Exception as e:
+                    counts['failed'] += 1
+                    lines.append(_('%(name)s: could not check: %(why)s', name=name, why=e))
+                    _logger.exception('isd_invoice: status check of %s failed', name)
+                    continue
+                after = move.hd30s_state
+                if after != before:
+                    state_names = dict(HD30S_STATES)
+                    lines.append(_('%(name)s: %(before)s -> %(after)s', name=name,
+                                   before=state_names.get(before), after=state_names.get(after)))
+                    _logger.info('isd_invoice: %s %s -> %s', name, before, after)
+                    if after in HD30S_SIGNED and before not in HD30S_SIGNED:
+                        counts['signed'] += 1
+            summary = _('%(checked)s checked, %(signed)s newly signed, %(deleted)s deleted, '
+                        '%(failed)s could not be checked.', **counts)
+            note = '\n'.join([summary] + lines)
+            company.sudo().write({'hd30s_last_check': fields.Datetime.now(),
+                                  'hd30s_last_check_note': note})
+            _logger.info('isd_invoice: status check for %s done: %s', company.name, summary)
+            notes.append(note if len(companies) == 1 else '%s: %s' % (company.name, note))
+            failed += counts['failed']
+        return {'note': '\n\n'.join(notes), 'failed': failed}
+
+    @api.model
+    def _cron_hd30s_check_status(self):
+        self._hd30s_check_status()
 
     def _hd30s_open(self, suffix):
         self.ensure_one()

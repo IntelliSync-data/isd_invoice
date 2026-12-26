@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'E-Invoice Hoadon30s (by ISD)',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'ISD Modules',
     'summary': 'Send customer invoices to Hoadon30s (PA Viet Nam), sign them, '
                'follow their tax-authority status and open the PDF',
@@ -17,6 +17,8 @@ E-Invoice Hoadon30s (by ISD)
 * Callback link for Hoadon30s: a signed invoice moves its Profile Management
   order to Invoiced; a deleted one is deleted in Odoo and cancels the order.
   Every call is kept under Invoicing > Configuration > Hoadon30s Callbacks
+* Daily status check at a chosen hour (2:00 by default) and a Check Now button:
+  signed invoices move their order to Invoiced, deleted ones are deleted here
     """,
     'author': 'IntelliSyncData',
     'website': 'https://intellisyncdata.com',
@@ -25,6 +27,7 @@ E-Invoice Hoadon30s (by ISD)
     'external_dependencies': {'python': ['requests']},
     'data': [
         'security/ir.model.access.csv',
+        'data/ir_cron.xml',
         'views/res_config_settings_views.xml',
         'views/account_tax_views.xml',
         'views/account_move_views.xml',

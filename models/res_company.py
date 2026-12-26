@@ -46,6 +46,9 @@ class ResCompany(models.Model):
     hd30s_callback_url = fields.Char(
         string='Callback URL', compute='_compute_hd30s_callback_url',
         help='Paste this link into Hoadon30s so it tells Odoo when an invoice is signed or deleted.')
+    # what the last status check found (daily job or "Check Now")
+    hd30s_last_check = fields.Datetime(string='Last Status Check', copy=False, readonly=True)
+    hd30s_last_check_note = fields.Text(string='Last Status Check Result', copy=False, readonly=True)
 
     @api.depends('hd30s_callback_token')
     def _compute_hd30s_callback_url(self):

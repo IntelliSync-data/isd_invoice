@@ -30,6 +30,8 @@ class FakeHoadon30s:
         self.status_after_sign = status_after_sign
         self.token_calls = 0
         self.expire_next = False
+        self.gone = set()  # id_attr deleted on the Hoadon30s website
+        self.down = False  # Hoadon30s answers with a server error
 
     def __call__(self, url, data=None, json=None, headers=None, timeout=None):
         path = url.split('cpanel.hoadon30s.vn', 1)[1]
@@ -58,6 +60,10 @@ class FakeHoadon30s:
                 else:
                     res.update(autoSign=500, msgAutoSign='Chưa cấu hình chữ ký số')
             return FakeResponse(res)
+        if path == '/api/invoice/sync-data' and self.down:
+            return FakeResponse({'status': 500, 'message': 'Server Error'}, 500)
+        if path == '/api/invoice/sync-data' and json['id_attr'] in self.gone:
+            return FakeResponse({'status': 400, 'message': 'Hóa đơn không tồn tại'}, 400)
         if path == '/api/invoice/sync-data':
             data = {'serial': '1C25TAA', 'lookup_code': 'TZPIOKTJTNZCZ', 'id_attr': json['id_attr'],
                     'domain_lookup': 'https://tracuu.hoadon30s.vn'}
