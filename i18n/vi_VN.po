@@ -194,7 +194,9 @@ msgid "Companies"
 msgstr "Công ty"
 
 #. module: isd_invoice
+#. odoo-python
 #: model:ir.model.fields,field_description:isd_invoice.field_isd_invoice_hd30s_callback__company_id
+#: code:addons/isd_invoice/models/account_move.py:0
 msgid "Company"
 msgstr "Công ty"
 
@@ -1041,7 +1043,9 @@ msgid "Status updated"
 msgstr "Đã cập nhật trạng thái"
 
 #. module: isd_invoice
+#. odoo-python
 #: model:ir.model,name:isd_invoice.model_account_tax
+#: code:addons/isd_invoice/models/account_move.py:0
 msgid "Tax"
 msgstr "Thuế"
 
@@ -1184,3 +1188,87 @@ msgstr "nhiều dòng thuế"
 #: code:addons/isd_invoice/models/account_move.py:0
 msgid "signing failed"
 msgstr "ký thất bại"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Buyer"
+msgstr "Người mua"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Tax ID"
+msgstr "Mã số thuế"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Address"
+msgstr "Địa chỉ"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Email"
+msgstr "Email"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Bank account"
+msgstr "Số tài khoản"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Bank"
+msgstr "Ngân hàng"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Untaxed amount"
+msgstr "Tiền chưa thuế"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Total"
+msgstr "Tổng tiền"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Lines"
+msgstr "Dòng hàng"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: the invoice was changed there."
+msgstr "Hoadon30s: hóa đơn đã được sửa bên đó."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Hoadon30s: %(what)s (%(when)s%(who)s)"
+msgstr "Hoadon30s: %(what)s (%(when)s%(who)s)"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(what)s: %(old)s → %(new)s"
+msgstr "%(what)s: %(old)s → %(new)s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "Changed on Hoadon30s, still %s"
+msgstr "Đã sửa trên Hoadon30s, vẫn là %s"

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'E-Invoice Hoadon30s (by ISD)',
-    'version': '18.0.1.3.0',
+    'version': '18.0.1.4.0',
     'category': 'ISD Modules',
     'summary': 'Send customer invoices to Hoadon30s (PA Viet Nam), sign them, '
                'follow their tax-authority status and open the PDF',
@@ -22,6 +22,9 @@ E-Invoice Hoadon30s (by ISD)
   final, 100 at a time; signed invoices move their order to Invoiced, deleted
   ones are deleted here. Every answer is kept in Invoicing > Configuration >
   Hoadon30s Log
+* Changes on Hoadon30s are noted on the invoice: signed, sent to the tax
+  authority, code issued, each new history entry (such as an update made on
+  the website) and which values changed (buyer, tax ID, address, amounts, lines)
 * Email the accountant when an invoice is created on Hoadon30s, with an
   ISD Marketing Template (only when isd_marketing_template is installed).
   Template values: invoice_number, invoice_date, invoice_due_date,

@@ -104,6 +104,52 @@ class TestHoadon30sStatusCheck(AccountTestInvoicingCommon):
             self.env['account.move']._cron_hd30s_check_status()
         self.assertEqual(len(fake.calls), calls)
 
+    def test_changes_made_on_hoadon30s(self):
+        fake = FakeHoadon30s()
+        fake.buyer = 'Khach Le'
+        fake.history = [{'index': 1, 'title': 'Đã tạo mới hóa đơn giá trị gia tăng',
+                         'created': '2026-12-26T20:39:06', 'username': 'admin'}]
+        move = self._sent_invoice(fake, 'c1')
+        settings = self.env['res.config.settings'].create({})
+        # the push remembered what Hoadon30s shows: nothing to say on the next check
+        with patch(POST, side_effect=fake):
+            settings.action_hd30s_check_now()
+        self.assertEqual(move.hd30s_history_seen, '2026-12-26T20:39:06')
+        self.assertFalse(move.message_ids.filtered(lambda m: 'tạo mới' in (m.body or '')))
+        log = self.env['isd.invoice.hd30s.callback'].search(
+            [('source', '=', 'check'), ('move_id', '=', move.id)], limit=1)
+        self.assertIn('No change', log.note)
+
+        # the buyer is renamed on the Hoadon30s website
+        fake.buyer = 'Người Tiêu Dùng'
+        fake.history.insert(0, {'index': 1, 'title': 'Đã cập nhật hóa đơn giá trị gia tăng',
+                                'created': '2026-12-26T20:42:19', 'username': 'admin'})
+        with patch(POST, side_effect=fake):
+            settings.action_hd30s_check_now()
+        body = move.message_ids[:1].body
+        self.assertIn('Đã cập nhật hóa đơn giá trị gia tăng', body)
+        self.assertIn('26/12/2026 20:42', body)
+        self.assertIn('Khach Le → Người Tiêu Dùng', body)
+        self.assertEqual(move.hd30s_state, 'created')
+        log = self.env['isd.invoice.hd30s.callback'].search(
+            [('source', '=', 'check'), ('move_id', '=', move.id)], limit=1)
+        self.assertIn('Changed on Hoadon30s', log.note)
+        self.assertIn('Changed on Hoadon30s', self.company.hd30s_last_check_note)
+
+        # asked again with nothing new: nothing said twice
+        count = len(move.message_ids)
+        with patch(POST, side_effect=fake):
+            settings.action_hd30s_check_now()
+        self.assertEqual(len(move.message_ids), count)
+
+        # an invoice from before this feature: its creation is not repeated, its update is
+        move.write({'hd30s_history_seen': False, 'hd30s_snapshot': False})
+        with patch(POST, side_effect=fake):
+            settings.action_hd30s_check_now()
+        body = move.message_ids[:1].body
+        self.assertIn('Đã cập nhật', body)
+        self.assertNotIn('tạo mới', body)
+
     def test_schedule(self):
         Settings = self.env['res.config.settings']
         # 2:00 in Viet Nam is 19:00 UTC the day before

@@ -32,6 +32,8 @@ class FakeHoadon30s:
         self.expire_next = False
         self.gone = set()  # id_attr deleted on the Hoadon30s website
         self.down = False  # Hoadon30s answers with a server error
+        self.buyer = None  # set: the answer carries the invoice content and its history
+        self.history = []
 
     def __call__(self, url, data=None, json=None, headers=None, timeout=None):
         path = url.split('cpanel.hoadon30s.vn', 1)[1]
@@ -69,6 +71,11 @@ class FakeHoadon30s:
                     'domain_lookup': 'https://tracuu.hoadon30s.vn'}
             if self.status >= 1:
                 data.update(no='0000012', date_release='2026-11-30', code_cqt='M1-26-ABCDE-00000000012')
+            if self.buyer is not None:
+                data.update(history=list(self.history), list_invoice={
+                    'detail': [{'num': 1, 'name': 'Demo', 'quantity': 1, 'amount': 100}],
+                    'total': 100, 'vat_amount': 0, 'amount': 100,
+                    'customer': {'cus_buyer': self.buyer, 'cus_name': '', 'cus_phone': '0989000000'}})
             return FakeResponse({'status': 200, 'message': 'ok', 'statusInv': self.status, 'data': data})
         if path == '/api/invoice/delete':
             return FakeResponse({'status': 200, 'message': 'Xóa hóa đơn thành công'})

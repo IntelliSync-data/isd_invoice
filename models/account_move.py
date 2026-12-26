@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import json
 import logging
 import re
 import threading
@@ -48,6 +49,23 @@ HD30S_STATE_MESSAGES = {
     'sent': _lt('Hoadon30s: e-invoice sent to the tax authority.'),
     'issued': _lt('Hoadon30s: the tax authority issued its code.'),
 }
+# what of the invoice on Hoadon30s is watched: a change there is noted on the invoice
+HD30S_WATCHED = [
+    ('cus_buyer', _lt('Buyer')),
+    ('cus_name', _lt('Company')),
+    ('cus_taxCode', _lt('Tax ID')),
+    ('cus_address', _lt('Address')),
+    ('cus_phone', _lt('Phone')),
+    ('cus_email', _lt('Email')),
+    ('cus_bank_no', _lt('Bank account')),
+    ('cus_bank_name', _lt('Bank')),
+    ('total', _lt('Untaxed amount')),
+    ('vat_amount', _lt('Tax')),
+    ('amount', _lt('Total')),
+    ('lines', _lt('Lines')),
+]
+# history entries of Hoadon30s that Odoo already knows about by itself
+HD30S_HISTORY_CREATED = ('tạo mới', 'tao moi')
 # states the status check asks Hoadon30s about: they can still move on
 HD30S_TO_CHECK = ('created', 'signed', 'sent')
 # words in a Hoadon30s error that mean "this invoice is not there any more"
@@ -77,6 +95,9 @@ class AccountMove(models.Model):
     hd30s_release_date = fields.Date(string='E-Invoice Date', copy=False, readonly=True)
     hd30s_lookup_url = fields.Char(string='Lookup Website', copy=False, readonly=True)
     hd30s_error = fields.Text(string='Hoadon30s Error', copy=False, readonly=True)
+    # last history entry of Hoadon30s seen, and the invoice as Hoadon30s showed it then
+    hd30s_history_seen = fields.Char(copy=False, readonly=True)
+    hd30s_snapshot = fields.Text(copy=False, readonly=True)
     hd30s_payment_type = fields.Selection(
         PAYMENT_TYPES, string='E-Invoice Payment Method',
         compute='_compute_hd30s_payment_type', store=True, readonly=False, precompute=True)
@@ -131,6 +152,7 @@ class AccountMove(models.Model):
             'hd30s_state': 'none', 'hd30s_id_attr': False, 'hd30s_lookup_code': False,
             'hd30s_number': False, 'hd30s_serial': False, 'hd30s_code_cqt': False,
             'hd30s_release_date': False, 'hd30s_lookup_url': False, 'hd30s_error': False,
+            'hd30s_history_seen': False, 'hd30s_snapshot': False,
         })
         move = self.sudo()
         try:
@@ -213,6 +235,7 @@ class AccountMove(models.Model):
             'hd30s_state': 'none', 'hd30s_id_attr': False, 'hd30s_lookup_code': False,
             'hd30s_number': False, 'hd30s_serial': False, 'hd30s_code_cqt': False,
             'hd30s_release_date': False, 'hd30s_lookup_url': False, 'hd30s_error': False,
+            'hd30s_history_seen': False, 'hd30s_snapshot': False,
         })
         return True
 
@@ -274,7 +297,8 @@ class AccountMove(models.Model):
                 self.message_post(body=_('Signed on Hoadon30s. %s', res.get('msgSendCQT') or ''))
         if self.hd30s_id_attr:
             try:
-                self._hd30s_sync()
+                # Odoo made this change itself and said so above: only remember it
+                self._hd30s_sync(note_changes=False)
             except UserError as e:  # the invoice is there; the status can be fetched later
                 _logger.warning('Hoadon30s sync after push failed for %s: %s', self.name, e)
         if sign and self.hd30s_state == 'created' and not self.hd30s_error:
@@ -390,7 +414,11 @@ class AccountMove(models.Model):
         self.message_post(body=_('Emailed the accountant (%s).', ', '.join(emails)))
         return True
 
-    def _hd30s_sync(self):
+    def _hd30s_sync(self, note_changes=True):
+        """Read the invoice back from Hoadon30s and update it here.
+        note_changes: say in the chatter what moved there since the last read
+        (new status, new history entries such as an update made on the
+        website, and which watched values changed)."""
         self.ensure_one()
         if not self.hd30s_id_attr:
             raise UserError(_('Invoice %s has not been sent to Hoadon30s yet.', self.name))
@@ -412,15 +440,33 @@ class AccountMove(models.Model):
             vals['hd30s_release_date'] = str(data['date_release'])[:10]
         if vals.get('hd30s_state') in ('signed', 'sent', 'issued'):
             vals['hd30s_error'] = False
+
+        history = self._hd30s_new_history(data.get('history'))
+        snapshot = self._hd30s_snapshot(data)
+        old_snapshot = self._hd30s_load_snapshot()
+        if history:
+            vals['hd30s_history_seen'] = max(h['created'] for h in history)
+        if snapshot is not None:
+            vals['hd30s_snapshot'] = json.dumps(snapshot, ensure_ascii=False, sort_keys=True)
+
         before = self.hd30s_state
         self.write(vals)
+        if not note_changes:
+            return res
+        lines = []
         if self.hd30s_state != before and self.hd30s_state in HD30S_STATE_MESSAGES:
-            self._hd30s_post_state_message()
+            lines += self._hd30s_state_lines()
+        lines += [self._hd30s_history_line(h) for h in history
+                  if not (not old_snapshot and self._hd30s_is_creation(h))]
+        lines += self._hd30s_diff_lines(old_snapshot, snapshot)
+        if lines:
+            if not history and self.hd30s_state == before:
+                lines.insert(0, _('Hoadon30s: the invoice was changed there.'))
+            self.message_post(body=Markup('<br/>').join(lines))
         return res
 
-    def _hd30s_post_state_message(self):
-        """Say in the chatter what Hoadon30s now shows: signed, sent to the tax
-        authority or code issued, with the e-invoice number and code."""
+    def _hd30s_state_lines(self):
+        """Signed, sent to the tax authority or code issued, with the number and codes."""
         self.ensure_one()
         lines = [str(HD30S_STATE_MESSAGES[self.hd30s_state])]
         if self.hd30s_number:
@@ -430,7 +476,70 @@ class AccountMove(models.Model):
             lines.append(_('Tax authority code: %s', self.hd30s_code_cqt))
         if self.hd30s_lookup_code:
             lines.append(_('Lookup code: %s', self.hd30s_lookup_code))
-        self.message_post(body=Markup('<br/>').join(lines))
+        return lines
+
+    def _hd30s_post_state_message(self):
+        self.ensure_one()
+        self.message_post(body=Markup('<br/>').join(self._hd30s_state_lines()))
+
+    # --------------------------------------------------- changes on Hoadon30s
+    def _hd30s_new_history(self, history):
+        """History entries of Hoadon30s newer than the last one seen, oldest first.
+        Their time is a plain text such as 2026-12-26T20:42:19 (Viet Nam time),
+        so they compare as text."""
+        self.ensure_one()
+        seen = self.hd30s_history_seen or ''
+        entries = [h for h in (history or []) if isinstance(h, dict) and h.get('created')]
+        return sorted((h for h in entries if str(h['created']) > seen), key=lambda h: str(h['created']))
+
+    @api.model
+    def _hd30s_is_creation(self, entry):
+        title = (entry.get('title') or '').lower()
+        return any(word in title for word in HD30S_HISTORY_CREATED)
+
+    @api.model
+    def _hd30s_history_line(self, entry):
+        when = str(entry.get('created') or '')
+        try:
+            when = datetime.strptime(when[:19], '%Y-%m-%dT%H:%M:%S').strftime('%d/%m/%Y %H:%M')
+        except ValueError:
+            pass
+        who = entry.get('username')
+        return _('Hoadon30s: %(what)s (%(when)s%(who)s)', what=entry.get('title') or entry.get('description'),
+                 when=when, who=(', %s' % who) if who else '')
+
+    @api.model
+    def _hd30s_snapshot(self, data):
+        """The watched values of the invoice as Hoadon30s shows it, as text;
+        None when the answer carries no invoice content."""
+        inv = data.get('list_invoice')
+        if not isinstance(inv, dict):
+            return None
+        customer = inv.get('customer') or {}
+        snap = {}
+        for key, _label in HD30S_WATCHED:
+            if key == 'lines':
+                value = '; '.join('%s x %s = %s' % (d.get('name'), d.get('quantity'), d.get('amount'))
+                                  for d in (inv.get('detail') or []) if isinstance(d, dict))
+            elif key.startswith('cus_'):
+                value = customer.get(key)
+            else:
+                value = inv.get(key)
+            snap[key] = '' if value is None else str(value)
+        return snap
+
+    def _hd30s_load_snapshot(self):
+        try:
+            return json.loads(self.hd30s_snapshot) if self.hd30s_snapshot else None
+        except ValueError:
+            return None
+
+    @api.model
+    def _hd30s_diff_lines(self, old, new):
+        if not old or not new:
+            return []
+        return [_('%(what)s: %(old)s → %(new)s', what=label, old=old.get(key) or '-', new=new.get(key) or '-')
+                for key, label in HD30S_WATCHED if (old.get(key) or '') != (new.get(key) or '')]
 
     # ---------------------------------------------------------- status check
     @api.model
@@ -514,6 +623,7 @@ class AccountMove(models.Model):
     @api.model
     def _hd30s_check_one(self, move, company, trigger, counts, lines, Log, state_names):
         name, before = move.name, move.hd30s_state
+        last_message = move._hd30s_last_message_id()
         counts['checked'] += 1
         try:
             with self.env.cr.savepoint():
@@ -549,8 +659,18 @@ class AccountMove(models.Model):
             lines.append('%s: %s' % (name, change))
             if after in HD30S_SIGNED and before not in HD30S_SIGNED:
                 counts['signed'] += 1
-        Log._log_check(company, trigger, name, answer, 'synced',
-                       change if after != before else _('No change: %s', state_names.get(after)), move)
+        if after != before:
+            note = change
+        elif move._hd30s_last_message_id() > last_message:  # the sync noted a change made there
+            note = _('Changed on Hoadon30s, still %s', state_names.get(after))
+            lines.append('%s: %s' % (name, note))
+        else:
+            note = _('No change: %s', state_names.get(after))
+        Log._log_check(company, trigger, name, answer, 'synced', note, move)
+
+    def _hd30s_last_message_id(self):
+        return self.env['mail.message'].sudo().search(
+            [('model', '=', self._name), ('res_id', '=', self.id)], order='id desc', limit=1).id or 0
 
     @api.model
     def _cron_hd30s_check_status(self):
