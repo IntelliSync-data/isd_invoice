@@ -1,8 +1,20 @@
 # -*- coding: utf-8 -*-
-from odoo import _, fields, models
+import logging
+from datetime import datetime, time, timedelta
+
+import pytz
+
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..services.hoadon30s import Hoadon30sClient, Hoadon30sError
+
+_logger = logging.getLogger(__name__)
+
+CHECK_TIME_PARAM = 'isd_invoice.hd30s_check_time'
+CHECK_TZ_PARAM = 'isd_invoice.hd30s_check_tz'
+DEFAULT_CHECK_TIME = 2.0  # 2:00 at night
+DEFAULT_TZ = 'Asia/Ho_Chi_Minh'
 
 CATEGORY_NAMES = {1: 'VAT', 2: 'Sales', 5: 'Other', 8: 'VAT (cash register)', 9: 'Sales (cash register)'}
 
@@ -25,6 +37,23 @@ class ResConfigSettings(models.TransientModel):
     hd30s_callback_url = fields.Char(
         string='Callback URL', readonly=True,
         default=lambda self: self.env.company.hd30s_callback_url)
+    # Daily status check: one job for the whole database, run at the chosen hour
+    hd30s_check_daily = fields.Boolean(
+        string='Daily Status Check',
+        default=lambda self: bool(self._hd30s_check_cron().active),
+        help='Once a day, ask Hoadon30s about every invoice that is not final yet: '
+             'a signed one moves its order to Invoiced, a deleted one is deleted here '
+             'and its order cancelled.')
+    hd30s_check_time = fields.Float(
+        string='Check At',
+        default=lambda self: self._hd30s_get_check_time(),
+        help='Hour of the day the check runs, in your time zone (Viet Nam time if you have none).')
+    hd30s_last_check = fields.Datetime(
+        string='Last Check', readonly=True,
+        default=lambda self: self.env.company.hd30s_last_check)
+    hd30s_last_check_note = fields.Text(
+        string='Last Check Result', readonly=True,
+        default=lambda self: self.env.company.hd30s_last_check_note)
 
     def set_values(self):
         super().set_values()
@@ -32,6 +61,76 @@ class ResConfigSettings(models.TransientModel):
             company = settings.company_id.sudo()
             if company.hd30s_enabled and not company.hd30s_callback_token:
                 company._hd30s_new_callback_token()
+        settings = self[:1]
+        if settings and 'hd30s_check_time' in settings._fields:
+            hour = min(max(settings.hd30s_check_time or 0.0, 0.0), 23.99)
+            params = self.env['ir.config_parameter'].sudo()
+            params.set_param(CHECK_TIME_PARAM, str(hour))
+            # the hour means the clock of whoever saved it
+            params.set_param(CHECK_TZ_PARAM, self.env.user.tz or DEFAULT_TZ)
+            settings._hd30s_schedule_check(active=settings.hd30s_check_daily)
+
+    # ---------------------------------------------------------- status check
+    @api.model
+    def _hd30s_check_cron(self):
+        return self.env.ref('isd_invoice.ir_cron_hd30s_check_status', raise_if_not_found=False) \
+            or self.env['ir.cron']
+
+    @api.model
+    def _hd30s_get_check_time(self):
+        value = self.env['ir.config_parameter'].sudo().get_param(CHECK_TIME_PARAM)
+        try:
+            return float(value) if value not in (None, False, '') else DEFAULT_CHECK_TIME
+        except ValueError:
+            return DEFAULT_CHECK_TIME
+
+    @api.model
+    def _hd30s_next_check(self, hour, tz_name=None, now=None):
+        """Next time (naive UTC, as Odoo stores it) the clock shows `hour` in tz_name."""
+        try:
+            tz = pytz.timezone(tz_name or DEFAULT_TZ)
+        except pytz.UnknownTimeZoneError:
+            tz = pytz.timezone(DEFAULT_TZ)
+        now = pytz.utc.localize(now or fields.Datetime.now()).astimezone(tz)
+        minutes = int(round(hour * 60))
+        at = time(min(minutes // 60, 23), minutes % 60)
+        when = tz.localize(datetime.combine(now.date(), at))
+        if when <= now:
+            when = tz.localize(datetime.combine(now.date() + timedelta(days=1), at))
+        return when.astimezone(pytz.utc).replace(tzinfo=None)
+
+    @api.model
+    def _hd30s_schedule_check(self, active=None):
+        """Point the daily job at the chosen hour (also on install and every upgrade)."""
+        cron = self._hd30s_check_cron().sudo()
+        if not cron:
+            return
+        tz_name = self.env['ir.config_parameter'].sudo().get_param(CHECK_TZ_PARAM) or DEFAULT_TZ
+        vals = {'nextcall': self._hd30s_next_check(self._hd30s_get_check_time(), tz_name)}
+        if active is not None:
+            vals['active'] = bool(active)
+        cron.write(vals)
+        _logger.info('isd_invoice: Hoadon30s status check %s, next run %s UTC',
+                     'on' if cron.active else 'off', vals['nextcall'])
+
+    def action_hd30s_check_now(self):
+        """Run the status check now for this company and show what it found."""
+        self.ensure_one()
+        company = self.company_id
+        if not company.hd30s_enabled:
+            raise UserError(_('Turn on Hoadon30s and save the settings first.'))
+        result = self.env['account.move']._hd30s_check_status(company.sudo())
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Hoadon30s status check'),
+                'message': result['note'],
+                'type': 'warning' if result['failed'] else 'success',
+                'sticky': True,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
 
     def action_hd30s_new_callback_link(self):
         """Make a new callback link; the old one stops working at once."""

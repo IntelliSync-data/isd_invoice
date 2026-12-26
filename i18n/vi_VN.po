@@ -782,3 +782,112 @@ msgstr "Đã xóa hóa đơn"
 #: model:ir.model.fields.selection,name:isd_invoice.selection__isd_invoice_hd30s_callback__result__not_found
 msgid "No matching invoice"
 msgstr "Không tìm thấy hóa đơn"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_daily
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Daily Status Check"
+msgstr "Kiểm tra trạng thái hằng ngày"
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid ""
+"Once a day, ask Hoadon30s about every invoice that is not final yet. Signed:"
+" its order moves to Invoiced. Deleted there (not signed yet): deleted here "
+"and its order cancelled."
+msgstr ""
+"Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong. Đã ký: đơn hàng "
+"chuyển sang Đã xuất hóa đơn. Bị xóa bên đó (chưa ký): xóa ở đây và hủy đơn "
+"hàng."
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_daily
+msgid ""
+"Once a day, ask Hoadon30s about every invoice that is not final yet: a "
+"signed one moves its order to Invoiced, a deleted one is deleted here and "
+"its order cancelled."
+msgstr ""
+"Mỗi ngày một lần, hỏi Hoadon30s về các hóa đơn chưa xong: hóa đơn đã ký thì "
+"đơn hàng chuyển sang Đã xuất hóa đơn, hóa đơn bị xóa thì xóa ở đây và hủy "
+"đơn hàng."
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_check_time
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Check At"
+msgstr "Giờ kiểm tra"
+
+#. module: isd_invoice
+#: model:ir.model.fields,help:isd_invoice.field_res_config_settings__hd30s_check_time
+msgid ""
+"Hour of the day the check runs, in your time zone (Viet Nam time if you have"
+" none)."
+msgstr ""
+"Giờ chạy kiểm tra mỗi ngày, theo múi giờ của bạn (giờ Việt Nam nếu chưa "
+"đặt)."
+
+#. module: isd_invoice
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Check Now"
+msgstr "Kiểm tra ngay"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check
+#: model_terms:ir.ui.view,arch_db:isd_invoice.res_config_settings_view_form_hd30s
+msgid "Last Check"
+msgstr "Lần kiểm tra gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_config_settings__hd30s_last_check_note
+msgid "Last Check Result"
+msgstr "Kết quả lần kiểm tra gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check
+msgid "Last Status Check"
+msgstr "Lần kiểm tra trạng thái gần nhất"
+
+#. module: isd_invoice
+#: model:ir.model.fields,field_description:isd_invoice.field_res_company__hd30s_last_check_note
+msgid "Last Status Check Result"
+msgstr "Kết quả kiểm tra trạng thái gần nhất"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Hoadon30s status check"
+msgstr "Kiểm tra trạng thái Hoadon30s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/res_config_settings.py:0
+msgid "Turn on Hoadon30s and save the settings first."
+msgstr "Bật Hoadon30s và lưu cài đặt trước đã."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid ""
+"%(checked)s checked, %(signed)s newly signed, %(deleted)s deleted, "
+"%(failed)s could not be checked."
+msgstr ""
+"Đã kiểm tra %(checked)s, mới ký %(signed)s, đã xóa %(deleted)s, không kiểm "
+"tra được %(failed)s."
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(name)s: gone from Hoadon30s (%(why)s). %(done)s"
+msgstr "%(name)s: không còn trên Hoadon30s (%(why)s). %(done)s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(name)s: could not check: %(why)s"
+msgstr "%(name)s: không kiểm tra được: %(why)s"
+
+#. module: isd_invoice
+#. odoo-python
+#: code:addons/isd_invoice/models/account_move.py:0
+msgid "%(name)s: %(before)s -> %(after)s"
+msgstr "%(name)s: %(before)s -> %(after)s"
