@@ -82,9 +82,19 @@
                                 <label for="hd30s_check_time" string="Check At" class="col-lg-4 o_light_label"/>
                                 <field name="hd30s_check_time" widget="float_time" class="oe_inline"/>
                             </div>
+                            <div class="row" invisible="not hd30s_check_daily">
+                                <label for="hd30s_check_tz" string="Time Zone" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_check_tz" required="hd30s_check_daily"/>
+                            </div>
+                            <div class="text-muted small">
+                                Reads the invoices dated yesterday and today (on this clock) that are not
+                                final yet, 100 at a time. Final ones (code issued, cancelled...) are not asked again.
+                            </div>
                             <div class="mt8">
                                 <button name="action_hd30s_check_now" type="object"
                                         string="Check Now" icon="fa-refresh" class="btn-link"/>
+                                <button name="action_hd30s_check_log" type="object"
+                                        string="Check Log" icon="fa-list" class="btn-link"/>
                             </div>
                             <div class="row mt8" invisible="not hd30s_last_check">
                                 <label for="hd30s_last_check" string="Last Check" class="col-lg-4 o_light_label"/>
@@ -92,6 +102,35 @@
                             </div>
                             <div invisible="not hd30s_last_check_note">
                                 <field name="hd30s_last_check_note" class="text-muted small"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="hd30s_mail_auto" string="Email the Accountant" invisible="not hd30s_enabled"
+                             help="When an invoice is created on Hoadon30s (Send to Hoadon30s, or sent on confirm), email it to the accountant with a marketing template.">
+                        <field name="hd30s_marketing_installed" invisible="1"/>
+                        <field name="hd30s_mail_auto" readonly="not hd30s_marketing_installed"/>
+                        <div class="text-warning small mt8" invisible="hd30s_marketing_installed">
+                            Install the module ISD Marketing Template to use this.
+                        </div>
+                        <div class="content-group mt16" invisible="not hd30s_mail_auto or not hd30s_marketing_installed">
+                            <div class="row">
+                                <label for="hd30s_mail_to" string="Accountant Email" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_mail_to" placeholder="ketoan@company.vn, boss@company.vn"
+                                       required="hd30s_mail_auto"/>
+                            </div>
+                            <div class="row">
+                                <label for="hd30s_mail_template" string="Email Template" class="col-lg-4 o_light_label"/>
+                                <field name="hd30s_mail_template" required="hd30s_mail_auto"/>
+                            </div>
+                            <div class="text-muted small mt8">
+                                Values for the template, written between double braces in it:<br/>
+                                invoice_number, invoice_date, invoice_due_date, invoice_origin, invoice_url,
+                                customer_name, customer_contact, customer_vat, customer_email, customer_phone,
+                                customer_address, amount_untaxed, amount_tax, amount_total, amount_total_raw,
+                                currency, e_invoice_id, e_invoice_status, e_invoice_serial, e_invoice_no,
+                                e_invoice_number, e_invoice_date, tax_authority_code, lookup_code,
+                                lookup_website, view_url, pdf_url, sent_at, company_name, company_vat.
+                                Also company.name, company.email, recipient.email.
                             </div>
                         </div>
                     </setting>

@@ -46,6 +46,17 @@ class ResCompany(models.Model):
     hd30s_callback_url = fields.Char(
         string='Callback URL', compute='_compute_hd30s_callback_url',
         help='Paste this link into Hoadon30s so it tells Odoo when an invoice is signed or deleted.')
+    # Email to the accountant when an invoice is created on Hoadon30s
+    # (needs isd_marketing_template; the template id is kept as a number so
+    # this module does not depend on it)
+    hd30s_mail_auto = fields.Boolean(
+        string='Email the Accountant',
+        help='When an invoice is created on Hoadon30s (Send to Hoadon30s, or sent on confirm), '
+             'email it to the accountant with a marketing template.')
+    hd30s_mail_to = fields.Char(
+        string='Accountant Email',
+        help='One or more addresses, separated by commas.')
+    hd30s_mail_template_ref = fields.Integer(string='Accountant Email Template', copy=False)
     # what the last status check found (daily job or "Check Now")
     hd30s_last_check = fields.Datetime(string='Last Status Check', copy=False, readonly=True)
     hd30s_last_check_note = fields.Text(string='Last Status Check Result', copy=False, readonly=True)

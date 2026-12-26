@@ -7,8 +7,9 @@
             <list create="0" edit="0" decoration-danger="result == 'error'"
                   decoration-muted="result == 'not_found'" decoration-success="result in ('synced', 'deleted')">
                 <field name="create_date" string="Received"/>
+                <field name="source"/>
                 <field name="method"/>
-                <field name="remote_addr"/>
+                <field name="remote_addr" optional="hide"/>
                 <field name="move_name"/>
                 <field name="result"/>
                 <field name="note"/>
@@ -26,8 +27,9 @@
                     <group>
                         <group>
                             <field name="create_date" string="Received"/>
+                            <field name="source"/>
                             <field name="method"/>
-                            <field name="remote_addr"/>
+                            <field name="remote_addr" invisible="source == 'check'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
@@ -39,8 +41,8 @@
                     </group>
                     <separator string="Data Received"/>
                     <field name="payload" widget="CopyClipboardText"/>
-                    <separator string="Headers"/>
-                    <field name="headers"/>
+                    <separator string="Headers" invisible="source == 'check'"/>
+                    <field name="headers" invisible="source == 'check'"/>
                 </sheet>
             </form>
         </field>
@@ -53,23 +55,29 @@
             <search>
                 <field name="move_name"/>
                 <field name="payload"/>
+                <filter string="Callbacks" name="callbacks" domain="[('source', '=', 'callback')]"/>
+                <filter string="Status Checks" name="checks" domain="[('source', '=', 'check')]"/>
+                <separator/>
                 <filter string="Errors" name="errors" domain="[('result', 'in', ('error', 'not_found'))]"/>
+                <group>
+                    <filter string="Invoice" name="group_move" context="{'group_by': 'move_name'}"/>
+                </group>
             </search>
         </field>
     </record>
 
     <record id="action_hd30s_callback" model="ir.actions.act_window">
-        <field name="name">Hoadon30s Callbacks</field>
+        <field name="name">Hoadon30s Log</field>
         <field name="res_model">isd.invoice.hd30s.callback</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">No call from Hoadon30s yet</p>
-            <p>Paste the callback link from Settings &gt; Invoicing &gt; Hoadon30s into Hoadon30s.
-               Every call it makes shows here with the data it sent.</p>
+            <p class="o_view_nocontent_smiling_face">Nothing logged yet</p>
+            <p>Every call Hoadon30s makes to the callback link, and every answer of the
+               status check (daily or Check Now), shows here with the data Hoadon30s sent.</p>
         </field>
     </record>
 
-    <menuitem id="menu_hd30s_callback" name="Hoadon30s Callbacks"
+    <menuitem id="menu_hd30s_callback" name="Hoadon30s Log"
               parent="account.menu_finance_configuration" action="action_hd30s_callback"
               groups="account.group_account_manager" sequence="200"/>
 </odoo>

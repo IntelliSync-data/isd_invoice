@@ -5,6 +5,7 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import _, api, fields, models
+from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import UserError
 
 from ..services.hoadon30s import Hoadon30sClient, Hoadon30sError
@@ -47,7 +48,20 @@ class ResConfigSettings(models.TransientModel):
     hd30s_check_time = fields.Float(
         string='Check At',
         default=lambda self: self._hd30s_get_check_time(),
-        help='Hour of the day the check runs, in your time zone (Viet Nam time if you have none).')
+        help='Hour of the day the check runs, on the clock of the time zone below.')
+    hd30s_check_tz = fields.Selection(
+        _tz_get, string='Time Zone',
+        default=lambda self: self._hd30s_get_check_tz(),
+        help='Clock of the daily check: the hour it runs, what "yesterday" and "today" mean '
+             'for the invoices it reads, and the dates in the accountant email.')
+    # Accountant email (needs isd_marketing_template)
+    hd30s_marketing_installed = fields.Boolean(
+        default=lambda self: 'marketing.template' in self.env)
+    hd30s_mail_auto = fields.Boolean(related='company_id.hd30s_mail_auto', readonly=False)
+    hd30s_mail_to = fields.Char(related='company_id.hd30s_mail_to', readonly=False)
+    hd30s_mail_template = fields.Selection(
+        selection='_hd30s_mail_template_options', string='Email Template',
+        default=lambda self: str(self.env.company.hd30s_mail_template_ref or '') or False)
     hd30s_last_check = fields.Datetime(
         string='Last Check', readonly=True,
         default=lambda self: self.env.company.hd30s_last_check)
@@ -66,15 +80,28 @@ class ResConfigSettings(models.TransientModel):
             hour = min(max(settings.hd30s_check_time or 0.0, 0.0), 23.99)
             params = self.env['ir.config_parameter'].sudo()
             params.set_param(CHECK_TIME_PARAM, str(hour))
-            # the hour means the clock of whoever saved it
-            params.set_param(CHECK_TZ_PARAM, self.env.user.tz or DEFAULT_TZ)
+            params.set_param(CHECK_TZ_PARAM, settings.hd30s_check_tz or DEFAULT_TZ)
             settings._hd30s_schedule_check(active=settings.hd30s_check_daily)
+        for settings in self:
+            if 'hd30s_mail_template' in settings._fields:
+                settings.company_id.sudo().hd30s_mail_template_ref = int(settings.hd30s_mail_template or 0)
 
     # ---------------------------------------------------------- status check
     @api.model
     def _hd30s_check_cron(self):
         return self.env.ref('isd_invoice.ir_cron_hd30s_check_status', raise_if_not_found=False) \
             or self.env['ir.cron']
+
+    @api.model
+    def _hd30s_mail_template_options(self):
+        if 'marketing.template' not in self.env:
+            return []
+        templates = self.env['marketing.template'].sudo().search([('template_type', '=', 'email')])
+        return [(str(t.id), t.name) for t in templates]
+
+    @api.model
+    def _hd30s_get_check_tz(self):
+        return self.env['ir.config_parameter'].sudo().get_param(CHECK_TZ_PARAM) or DEFAULT_TZ
 
     @api.model
     def _hd30s_get_check_time(self):
@@ -119,7 +146,8 @@ class ResConfigSettings(models.TransientModel):
         company = self.company_id
         if not company.hd30s_enabled:
             raise UserError(_('Turn on Hoadon30s and save the settings first.'))
-        result = self.env['account.move']._hd30s_check_status(company.sudo())
+        result = self.env['account.move']._hd30s_check_status(
+            company.sudo(), trigger='Check Now (%s)' % self.env.user.name)
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
@@ -139,7 +167,14 @@ class ResConfigSettings(models.TransientModel):
         return {'type': 'ir.actions.client', 'tag': 'reload'}
 
     def action_hd30s_callback_log(self):
-        return self.env['ir.actions.act_window']._for_xml_id('isd_invoice.action_hd30s_callback')
+        action = self.env['ir.actions.act_window']._for_xml_id('isd_invoice.action_hd30s_callback')
+        action['context'] = {'search_default_callbacks': 1}
+        return action
+
+    def action_hd30s_check_log(self):
+        action = self.env['ir.actions.act_window']._for_xml_id('isd_invoice.action_hd30s_callback')
+        action['context'] = {'search_default_checks': 1}
+        return action
 
     def action_hd30s_test_connection(self):
         """Log in with the values on screen (saved or not) and list the serials."""
