@@ -266,6 +266,31 @@ class TestHoadon30s(AccountTestInvoicingCommon):
         self.assertEqual(fake.token_calls, 2)
         self.assertEqual(self.company.sudo().hd30s_access_token, 'tok2')
 
+    def test_not_enough_credit_sends_nothing(self):
+        """With Credit (by ISD) and a price on sending: no credit, no call to Hoadon30s."""
+        if 'isd.credit.rule' not in self.env or not hasattr(self.env['isd.credit.rule'], '_check_crud'):
+            self.skipTest('Credit (by ISD) is not installed')
+        Wallet = self.env['isd.credit.wallet']
+        wallet = Wallet._get_wallet(self.company if Wallet._per_company() else None)
+        wallet.sudo().write({'system_balance': 0, 'topup_balance': 0})
+        self.env['isd.credit.rule'].sudo().create({
+            'name': 'Send to Hoadon30s', 'isd_only': False,
+            'module_id': self.env.ref('base.module_base').id, 'operation': 'write',
+            'model_id': self.env['ir.model']._get('account.move').id,
+            'write_field_ids': [Command.set(self.env['ir.model.fields']._get('account.move', 'hd30s_id_attr').ids)],
+            'domain': "[('hd30s_id_attr', '!=', False)]", 'credits': 20})
+        fake = FakeHoadon30s()
+        move = self._invoice()
+        with patch(POST, side_effect=fake), patch.object(type(Wallet), '_exempt', lambda self: False):
+            with self.assertRaisesRegex(UserError, 'Not enough credit'):
+                move.action_hd30s_push()
+            self.assertFalse([c for c in fake.calls if c[0] == '/api/invoice/create'])
+            self.assertFalse(move.hd30s_id_attr)
+            wallet.sudo().system_balance = 50
+            move.action_hd30s_push()
+        self.assertEqual(move.hd30s_id_attr, 'c181deacf0ec4d59acac9c5eed479449')
+        self.assertEqual(wallet.balance, 30)
+
     def test_auto_push_on_confirm(self):
         self.company.hd30s_auto_push = True
         fake = FakeHoadon30s()

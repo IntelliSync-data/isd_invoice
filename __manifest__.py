@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'E-Invoice Hoadon30s (by ISD)',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.5.0',
     'category': 'ISD Modules',
     'summary': 'Send customer invoices to Hoadon30s (PA Viet Nam), sign them, '
                'follow their tax-authority status and open the PDF',
