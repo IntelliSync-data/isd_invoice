@@ -261,6 +261,18 @@ class AccountMove(models.Model):
         except Hoadon30sError as e:
             raise UserError(_('Hoadon30s: %s', e)) from e
 
+    def _hd30s_check_credit(self):
+        """With Credit (by ISD) installed and a price on sending: refuse before calling
+        Hoadon30s when there is not enough credit. Charging happens when the Hoadon30s ID is
+        written back; failing only then would leave the invoice on Hoadon30s while Odoo
+        forgets its ID, and the next send would make a second one."""
+        if 'isd.credit.rule' not in self.env or not hasattr(self.env['isd.credit.rule'], '_check_crud'):
+            return
+        self.env['isd.credit.rule']._check_crud(self, 'write', {
+            'hd30s_error': False, 'hd30s_state': 'created',
+            'hd30s_id_attr': self.hd30s_id_attr or 'pending',
+        })
+
     def _hd30s_push(self, sign=False):
         """Create the invoice on Hoadon30s, or update it when it is already there.
 
@@ -275,6 +287,7 @@ class AccountMove(models.Model):
         if self.hd30s_state not in ('none', 'created'):
             raise UserError(_('Invoice %s is already signed on Hoadon30s.', self.name))
         update = bool(self.hd30s_id_attr)
+        self._hd30s_check_credit()
         payload = self._hd30s_payload(sign=sign)
         res = self._hd30s_call(lambda c: c.create_invoice(payload))
 
